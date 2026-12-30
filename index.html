@@ -84,6 +84,15 @@ input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--mat)
 input[type=color]{padding:4px}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px}
 input.bad{border-color:var(--hot)}
+.pics{grid-column:1/-1;display:grid;gap:6px;font-size:15px}
+.pics>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px}
+.pics button{border:2px solid var(--line);border-radius:12px;background:none;min-height:54px;padding:6px;display:grid;place-items:center;font-size:13px;line-height:1.1}
+.pics svg{width:38px;height:38px;fill:currentColor;fill-rule:evenodd}
+.pics [aria-pressed=true]{background:var(--pick);border-color:var(--mat)}
+.pics .own{grid-column:1/-1;font-size:15px;min-height:46px}
+.imgbox{border:2px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px}
+.imgrow{display:flex;gap:12px;align-items:center}.imgrow img{width:84px;height:84px;object-fit:contain;background:#9cbab7;border-radius:10px;flex:none}
+input[type=range]{padding:0;border:0;min-height:44px;accent-color:var(--mat)}
 .hint{color:var(--soft);font-size:14.5px}
 ol{margin:0;padding-left:22px;display:grid;gap:8px}
 #check{font-family:Fredoka,sans-serif;font-size:26px;line-height:1.1;color:var(--hot);margin:0 0 12px}
@@ -100,6 +109,14 @@ ol{margin:0;padding-left:22px;display:grid;gap:8px}
 <label id="l-boxfont">Police<select id="boxfont" data-k="boxfont" class="fonts"></select></label>
 </div>
 <div class="g" id="opts"></div>
+<div id="p-img" class="imgbox" hidden>
+<div class="imgrow"><img id="img-th" alt="Dessin importé" hidden><div><button type="button" class="ghost" id="img-pick">Choisir une image</button><p class="hint" id="img-name">Photo, PNG, JPG ou SVG. L’image reste sur votre appareil.</p></div></div>
+<div class="g" id="img-set"><label>Garder<select id="imgMode" data-k="imgMode"><option value="lines">Les traits et parties foncées</option><option value="shape">La forme entière, sans le fond</option></select></label>
+<label>Détails<select id="imgFine" data-k="imgFine"><option value="fine">Fins</option><option value="mid">Normaux</option><option value="soft">Adoucis</option></select></label>
+<label style="grid-column:1/-1">Plus fin ou plus épais<input type="range" id="imgT" data-k="imgT" data-n="-100,100" min="-100" max="100" step="5"></label></div>
+<label class="chk" id="l-imgInv"><input type="checkbox" id="imgInv" data-k="imgInv">Inverser clair et foncé</label>
+</div>
+<input type="file" id="img-file" accept="image/*,.svg" hidden>
 <div id="optchk"></div>
 </fieldset>
 <fieldset id="p-lab" hidden>
@@ -178,6 +195,8 @@ const fitOf=(t,w,h)=>Math.min(w/t.b.w,h/t.b.h);
 const place=(t,k,cx,cy)=>t.ps.map(p=>tf(p,(x,y)=>[cx+(x-t.b.x-t.b.w/2)*k,cy+(y-t.b.y-t.b.h/2)*k]));
 
 /* ---------- Boîtes ---------- */
+/* PN : noms des dessins, complétés plus bas */
+const PN={mine:'Mon dessin'};
 const ENV={n:'Enveloppe à la bonne taille',t:'chk',v:true},BACK={n:'Couverture à coller derrière',t:'chk',v:true};
 const M={
 tray:{n:'Boîte à couvercle',ic:'M6 20h34v16H6zM3 11h40v9H3z',f:{a:'Longueur',b:'Largeur',c:'Hauteur',d:'Hauteur du couvercle',e:'Jeu du couvercle'},r:{a:[2,50],b:[2,50],c:[1.2,15],d:[1.2,15],e:[0,.5]},
@@ -195,7 +214,7 @@ env:{n:'Enveloppe',ic:'M4 9h38v26H4zM4 9l19 15L42 9',f:{a:'Largeur de la carte',
  asm:['Pliez d’abord les deux côtés.','Repliez le bas et collez-le sur les côtés.','Glissez la carte, puis fermez le rabat arrondi. L’enveloppe a 0,4 cm de marge.'],go:d=>[envel(d.a,d.b)]},
 cname:{t:'card',n:'Carte ajourée',ic:'M8 5h30v30H8zM8 5L4 9v30l4-4M23 28c-12-8-7-15-3-14q2 0 3 3q1-3 3-3c4-1 9 6-3 14z',f:{a:'Largeur fermée',b:'Hauteur fermée'},r:{a:[6,20],b:[6,20]},
  pre:{'A6':{a:10.5,b:14.8},'Carrée':{a:12,b:12},'Petit mot':{a:7.5,b:10.5}},
- o:{style:{n:'Décor',s:{cut:'Texte découpé',pen:'Texte au stylo',heart:'Grand cœur découpé',hearts:'Pluie de cœurs',star:'Étoile découpée'}},txt:{n:'Texte',v:'Léa',if:o=>/cut|pen/.test(o.style)},font:{n:'Police',t:'font',v:'pochoir',if:o=>/cut|pen/.test(o.style)},env:ENV},
+ o:{style:{n:'Décor',s:{cut:'Texte découpé',pen:'Texte au stylo',heart:'Grand cœur découpé',hearts:'Pluie de cœurs',star:'Étoile découpée',pic:'Autre dessin découpé'}},pic:{n:'Dessin',t:'pic',s:PN,v:'butterfly',if:o=>o.style==='pic'},txt:{n:'Texte',v:'Léa',if:o=>/cut|pen/.test(o.style)},font:{n:'Police',t:'font',v:'pochoir',if:o=>/cut|pen/.test(o.style)},env:ENV},
  asm:['Pliez la carte en deux, le décor devant.','Collez à l’intérieur un papier d’une autre couleur : il apparaît à travers la découpe.'],go:(d,o)=>cardAdd('cname',[cardName(d.a,d.b,o)],d,o)},
 ccake:{t:'card',n:'Gâteau en relief',ic:'M3 36h40M8 36V25h30v11M13 25v-9h20v9M18 16V9h10v7M23 9V3',f:{a:'Largeur fermée',b:'Hauteur fermée'},r:{a:[9,20],b:[9,20]},
  pre:{'A6 couchée':{a:14.8,b:10.5},'Carrée':{a:13,b:13}},
@@ -213,6 +232,14 @@ topper:{t:'party',nf:1,n:'Décor de gâteau',ic:'M8 18q4-12 7-3t6-2 6 1 11-3M8 2
  pre:{'Prénom':{a:12,o:{txt:'Camille'}},'Âge':{a:7,o:{txt:'40'}},'Mariage':{a:16,o:{txt:'Just married'}},'Fête':{a:16,o:{txt:'Bon anniversaire'}}},
  o:{txt:{n:'Texte',v:'Camille'},font:{n:'Police',t:'font',v:'pacifico'}},
  asm:['Tout est d’une seule pièce : une barre et de petits ponts relient les lettres et les accents.','Pour plus de rigidité, découpez-en deux et collez-les dos à dos.','Le papier ne doit pas toucher le gâteau : entourez les tiges de film alimentaire, ou collez-les sur des piques en bois.'],go:(d,o)=>topper(d.a,o)},
+draw:{t:'textile',nf:1,flex:1,n:'Dessin et texte',ic:'M14 4L4 10l4 8 4-2v20h22V16l4 2 4-8-10-6q-9 6-18 0zM23 29c-9-6-6-12-2-11q2 0 2 2 0-2 2-2c4-1 7 5-2 11z',f:{a:'Largeur maximale',b:'Hauteur maximale'},r:{a:[3,59],b:[3,59]},tip:'Flex thermocollant : posez-le face brillante contre le tapis.',
+ pre:{'T-shirt enfant':{a:16,b:18},'T-shirt adulte':{a:20,b:26},'Body bébé':{a:9,b:10},'Sac':{a:20,b:24}},
+ o:{pic:{n:'Dessin',t:'pic',s:PN,v:'cat'},txt:{n:'Texte sous le dessin',v:'Camille'},font:{n:'Police',t:'font',v:'pacifico'},split:{n:'Texte dans une autre couleur',t:'chk',v:false}},
+ asm:['Retirez le flex autour du dessin, puis dans les petits vides.','Posez le motif à l’endroit sur le textile, film transparent dessus, puis pressez à chaud. Suivez la température indiquée pour votre flex.','Laissez tiédir et décollez le film.'],go:(d,o)=>motif(d.a,d.b,o)},
+birth:{t:'party',nf:1,n:'Plaque de naissance',ic:'M23 4a16 16 0 1 0 .1 0M23 18c-7-5-5-9-2-9q2 0 2 2 0-2 2-2c3 0 5 4-2 9zM14 23h18M17 29h12',f:{a:'Largeur',b:'Hauteur'},r:{a:[8,29],b:[8,29]},
+ pre:{'Ronde':{a:18,b:18,o:{shape:'circle'}},'Nuage':{a:20,b:15,o:{shape:'cloud'}},'Cœur':{a:20,b:18,o:{shape:'heart'}},'Cadre':{a:13,b:18,o:{shape:'round'}}},
+ o:{pic:{n:'Dessin',t:'pic',s:PN,v:'rabbit'},txt:{n:'Prénom',v:'Camille'},font:{n:'Police du prénom',t:'font',v:'pacifico'},date:{n:'Date et heure',v:'12 mars 2027 à 8 h 30'},meas:{n:'Poids et taille',v:'3,250 kg - 50 cm'},font2:{n:'Police des détails',t:'font',v:'montserrat'},shape:{n:'Forme',s:{circle:'Ronde',cloud:'Nuage',heart:'Cœur',round:'Rectangle arrondi'}},style:{n:'Dessin et texte',s:{glue:'À coller, autre couleur',pen:'Au stylo'}},hang:{n:'Trou pour un ruban',t:'chk',v:false}},
+ asm:['Découpez la plaque et le motif : chacun a sa planche.','Reportez le motif en vinyle d’un seul bloc avec du papier transfert, bien centré.','Objet de décoration : à garder hors de portée de bébé.'],go:(d,o)=>birth(d.a,d.b,o)},
 arc:{t:'textile',nf:1,flex:1,n:'Texte arrondi',ic:'M5 26q18-24 36 0M12 27l2-5 2 5M21 21v-6h4M31 27v-5M16 34h14',f:{a:'Largeur'},r:{a:[4,59]},tip:'Flex thermocollant : posez-le face brillante contre le tapis.',
  pre:{'T-shirt adulte':{a:25},'T-shirt enfant':{a:18},'Body bébé':{a:10},'Sac':{a:20}},
  o:{txt:{n:'Texte',v:'Super mamie'},font:{n:'Police',t:'font',v:'fredoka'},arc:{n:'Arrondi',v:'90',s:{50:'Léger',90:'Moyen',140:'Fort',180:'Demi-cercle'}},dir:{n:'Sens',s:{up:'Vers le haut',down:'Vers le bas'}},sub:{n:'Deuxième texte, droit',v:'depuis 2020'},font2:{n:'Police du deuxième texte',t:'font',v:'pacifico'}},
@@ -238,6 +265,10 @@ holder:{t:'gift',nf:1,n:'Étui à cartes',ic:'M6 8h34v26H6zM6 15h12q5 7 10 0h12'
  asm:['Posez la poche sur le dos, bords du bas alignés : les trous se superposent.','Cousez les deux côtés et le bas avec un fil ciré, au point sellier.','Glissez une carte : si elle serre, ajoutez 0,2 cm à la largeur.'],go:(d,o)=>holder(d.a,d.b,o)},
 mark:{t:'gift',nf:1,n:'Marque-page',ic:'M15 3h16v34H15zM23 3v5M21 14h4M21 20h4M21 26h4',f:{a:'Largeur',b:'Hauteur'},r:{a:[2,8],b:[8,25]},pre:{'Classique':{a:4,b:15},'Petit':{a:3,b:11}},
  o:{txt:{n:'Texte',v:'Camille'},style:{n:'Façon',s:{cut:'Découpé',pen:'Au stylo'}},font:{n:'Police',t:'font',v:'pochoir'}},asm:['Nouez un ruban ou un pompon dans le trou.'],go:(d,o)=>bookmark(d.a,d.b,o)},
+board:{t:'deco',nf:1,n:'Panneau',ic:'M6 12h34v24H6zM14 12l9-8 9 8M13 20h20M13 28h20',f:{a:'Largeur',b:'Hauteur'},r:{a:[6,59],b:[6,59]},tip:'Pour le support : carton épais, bois fin ou cuir rigide sur la Maker 4, avec la lame adaptée. Papier fort sur la Joy Xtra.',
+ pre:{'Porte':{a:20,b:14,o:{shape:'round'}},'Arche':{a:16,b:22,o:{shape:'arch'}},'Maison':{a:18,b:22,o:{shape:'house'}},'Ovale':{a:20,b:15,o:{shape:'oval'}}},
+ o:{draw:{n:'Avec un dessin',t:'chk',v:true},pic:{n:'Dessin',t:'pic',s:PN,v:'flower',if:o=>o.draw},txt:{n:'Une ligne de texte par ligne',t:'area',v:'Bienvenue\nchez nous'},shape:{n:'Forme',s:{round:'Coins arrondis',arch:'Arche',house:'Maison',oval:'Ovale'}},style:{n:'Dessin et texte',s:{glue:'À coller, autre couleur',cut:'Découpés dans le panneau',pen:'Au stylo'}},font:{n:'Police',t:'font',v:'pacifico'},hang:{n:'Trous pour l’accrocher',t:'chk',v:true}},
+ asm:['Découpez le panneau et le motif : chacun a sa planche.','Motif en vinyle : reportez-le d’un seul bloc avec du papier transfert. En papier : collez pièce par pièce.','Passez un ruban ou une ficelle dans les trous.'],go:(d,o)=>board(d.a,d.b,o)},
 lantern:{t:'deco',n:'Lanterne',ic:'M12 10h22v26H12zM12 10l4-6h14l4 6M20 16h6M20 22h6M20 28h6',f:{a:'Largeur d’un côté',b:'Hauteur'},r:{a:[3,14],b:[4,28]},pre:{'Petite':{a:5,b:9},'Moyenne':{a:6,b:13},'Haute':{a:6.5,b:20}},
  o:{motif:{n:'Motif',s:{star:'Étoiles',heart:'Cœurs',dot:'Ronds',window:'Fenêtres'}}},asm:['Pliez les quatre traits vers l’arrière.','Collez la languette étroite à l’intérieur du premier côté.','Pour adoucir la lumière, collez du papier calque à l’intérieur avant de fermer.','Bougie LED uniquement, jamais de vraie flamme.'],go:(d,o)=>lantern(d.a,d.b,o)},
 flower:{t:'deco',nf:1,n:'Fleur à enrouler',ic:'M23 20q3-4 5 0t-5 5-9-5 9-9 13 9-13 13-17-13',f:{a:'Diamètre à plat'},r:{a:[5,29]},pre:{'Petite':{a:8},'Moyenne':{a:12},'Grande':{a:20}},
@@ -273,7 +304,7 @@ const boxParts=(d,S)=>{const mm=Object.fromEntries(Object.entries(d).map(([k,v])
 /* ---------- Cartes : a × b = carte fermée, slit = fentes (traits ouverts) ---------- */
 const two=t=>t.split(/\s\/\s/).slice(0,2),rect=(w,h)=>poly([[0,0],[w,0],[w,h],[0,h]]),seg=(x,y,X,Y)=>poly([[x,y],[X,Y]],false);
 function cardName(a,b,S){const cx=a*1.5,cy=b/2,r=Math.min(a,b)*.36,p={name:'Carte',cut:[rect(2*a,b)],pen:[],fold:[seg(a,0,a,b)]};
- if(S.style==='heart')p.cut.push(heart(cx,cy,r*2,r*1.85));else if(S.style==='star')p.cut.push(star(cx,cy,r*1.1));
+ if(S.style==='heart')p.cut.push(heart(cx,cy,r*2,r*1.85));else if(S.style==='star')p.cut.push(star(cx,cy,r*1.1));else if(S.style==='pic')p.cut.push(...putPic(S.pic,a*.76,b*.72,cx,cy));
  else if(S.style==='hearts'){const nx=Math.max(3,Math.round(a/22)),ny=Math.max(3,Math.round(b/22)),sx=a*.84/nx,sy=b*.86/ny,m=Math.min(sx,sy);
   for(let j=0;j<ny;j++)for(let i=0;i<nx-j%2;i++){const k=m*[.72,.46,.6][(i*2+j)%3];p.cut.push(heart(cx+(i-(nx-1-j%2)/2)*sx,cy+(j-(ny-1)/2)*sy,k,k*.92))}}
  else{const t=textBlock(two(S.txt),S.font);if(t)p[S.style].push(...place(t,fitOf(t,a*.78,b*.55),cx,cy))}
@@ -388,6 +419,92 @@ const labParts=S=>{const list=parse(S.list),only=S.mode==='only';let w=S.lw*10,h
    if(S.mode==='print'){const m2=m+.7;p.ink.push(fr,tf(SH[S.shape](w,h),(x,y)=>[w/2+(x-w/2)*(w-2*m2)/w,h/2+(y-h/2)*(h-2*m2)/h]))}else p.pen.push(fr)}
   return p}).filter(Boolean)};
 
+/* ---------- Dessins tout prêts (vides = contours imbriqués) ---------- */
+const E=(x,y,a,b=a,deg=0)=>deg?spin(ell(x,y,a,b),deg*Math.PI/180,x,y):ell(x,y,a,b),around=(n,f)=>[...Array(n)].map((_,i)=>f(i*2*Math.PI/n,i));
+/* Ruban d'épaisseur variable le long de points [x, y, rayon] */
+const worm=pts=>pts.flatMap(([x,y,r],i)=>{const o=[[ell(x,y,r)]],q=pts[i+1];if(q){const l=Math.hypot(q[0]-x,q[1]-y),a=-(q[1]-y)/l,b=(q[0]-x)/l;o.push([poly([[x+a*r,y+b*r],[q[0]+a*q[2],q[1]+b*q[2]],[q[0]-a*q[2],q[1]-b*q[2]],[x-a*r,y-b*r]])])}return o});
+const smooth=(p,n=8)=>p.flatMap((b,i)=>{const a=p[i-1]||b,c=p[i+1],d=p[i+2]||c;return c?[...Array(n)].map((_,k)=>{const t=k/n;return b.map((_,j)=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t**3))}):[b]});
+const ring=(r,R)=>[['M',-R,0],['C',-R,-R*K,-R*K,-R,0,-R],['C',R*K,-R,R,-R*K,R,0],['L',r,0],['C',r,-r*K,r*K,-r,0,-r],['C',-r*K,-r,-r,-r*K,-r,0],['Z']];
+const CLOUD=()=>fuse([E(28,62,28)],[E(62,38,36)],[E(104,48,30)],[E(126,66,24)],[poly([[28,50],[126,50],[126,90],[28,90]])]);
+const PICS={
+heart:['Cœur',()=>[heart(50,46,100,92)]],
+star:['Étoile',()=>[star(50,50,50)]],
+flower:['Fleur',()=>[...fuse(...around(7,a=>[E(34*Math.cos(a),34*Math.sin(a),20,15,a*180/Math.PI)]),[E(0,0,24)]),E(0,0,17),E(0,0,12)]],
+butterfly:['Papillon',()=>[...fuse([E(-30,-22,31,21,38)],[E(30,-22,31,21,-38)],[E(-23,21,22,16,-38)],[E(23,21,22,16,38)],[E(0,2,7,34)],...worm(smooth([[0,-28,1.6],[-6,-44,1.5],[-15,-52,2.6]])),...worm(smooth([[0,-28,1.6],[6,-44,1.5],[15,-52,2.6]]))).filter(q=>Math.abs(areaOf(flat(q)[0]))>30),E(-34,-25,13,8,38),E(34,-25,13,8,-38),E(-25,23,8,5,-38),E(25,23,8,5,38)]],
+cat:['Chat',()=>[...fuse([E(0,0,44,37)],[poly([[-42,-8],[-39,-52],[-8,-32]])],[poly([[42,-8],[39,-52],[8,-32]])]),poly([[-34,-24],[-33,-40],[-21,-31]]),poly([[34,-24],[33,-40],[21,-31]]),E(-17,-5,5,7),E(17,-5,5,7),heart(0,10,10,8),...[-1,1].flatMap(s=>[bar(s*14,14,s*36,9,2),bar(s*14,19,s*35,21,2)])]],
+rabbit:['Lapin',()=>[...fuse([E(0,20,34,30)],[E(-15,-32,11,34,-8)],[E(15,-32,11,34,8)]),E(-15.5,-34,5,22,-8),E(15.5,-34,5,22,8),E(-13,14,4,5.5),E(13,14,4,5.5),heart(0,27,9,7),bar(-5,35,-5,42,2),bar(5,35,5,42,2)]],
+bear:['Ours',()=>[...fuse([E(0,0,42,38)],[E(-31,-29,15)],[E(31,-29,15)]),E(-32,-30,7),E(32,-30,7),E(-16,-7,4.5,5.5),E(16,-7,4.5,5.5),E(0,15,17,13),E(0,10,7,5)]],
+paw:['Patte',()=>[E(-31,-8,9.5,13,-20),E(-12,-27,10,14,-6),E(12,-27,10,14,6),E(31,-8,9.5,13,20),[['M',0,-4],['C',14,-4,18,10,25,19],['C',33,30,24,42,12,39],['C',4,36,-4,36,-12,39],['C',-24,42,-33,30,-25,19],['C',-18,10,-14,-4,0,-4],['Z']]]],
+dino:['Dinosaure',()=>[...fuse(...worm(smooth([[-84,30,1.2],[-68,31,4],[-48,22,11],[-24,10,20],[0,6,23],[20,2,18],[33,-16,11],[41,-37,8],[50,-49,8.5],[63,-49,7.5]],24)),...[[-26,1],[-10,0],[11,0],[27,1]].flatMap(([x,b])=>[[bar(x,8,x,b?44:41,10)],[ell(x,b?44:41,5)]]),...[[-52,9,-24],[-35,-5,-22],[-15,-15,-8],[6,-18,8]].map(([x,y,a])=>[spin(poly([[x-8,y+9],[x,y-8],[x+8,y+9]]),a*Math.PI/180,x,y)])).filter(q=>Math.abs(areaOf(flat(q)[0]))>30),E(53,-52,2.4)]],
+fish:['Poisson',()=>[...fuse([E(0,0,42,25)],[[['M',30,0],['C',44,-6,56,-22,66,-24],['C',60,-8,60,8,66,24],['C',56,22,44,6,30,0],['Z']]],[[['M',-10,-20],['C',0,-40,16,-38,24,-34],['C',18,-28,18,-22,20,-14],['Z']]]),E(-24,-6,4.5),[['M',-10,-14],['C',0,-6,0,8,-10,16],['L',-7.5,17.5],['C',4,8,4,-7,-7.5,-15.5],['Z']]]],
+boat:['Bateau',()=>[[['M',-46,18],['L',46,18],['C',40,34,32,42,22,42],['L',-24,42],['C',-34,42,-42,32,-46,18],['Z']],poly([[-2,-50],[2,-50],[2,14],[-2,14]]),[['M',6,-46],['C',26,-30,36,-10,38,10],['L',6,10],['Z']],[['M',-6,-34],['C',-14,-18,-24,-2,-34,10],['L',-6,10],['Z']]]],
+crown:['Couronne',()=>[...fuse([poly([[-46,-20],[-24,6],[0,-32],[24,6],[46,-20],[38,34],[-38,34]])],[E(-46,-23,6)],[E(0,-36,7)],[E(46,-23,6)]),bar(-31,25,31,25,3),E(0,10,5,6),E(-20,14,3.5),E(20,14,3.5)]],
+sun:['Soleil',()=>[E(0,0,24),...around(12,(a,i)=>spin(poly([[29,-5.5],[i%2?42:50,0],[29,5.5]]),a))]],
+moon:['Lune et étoile',()=>[[['M',14,-44],['C',-18,-44,-42,-24,-42,3],['C',-42,31,-20,50,8,50],['C',22,50,34,45,42,36],['C',12,38,-10,22,-10,-3],['C',-10,-20,-1,-35,14,-44],['Z']],star(27,-8,15)]],
+rainbow:['Arc-en-ciel',()=>[ring(48,60),ring(33,45),ring(18,30)]],
+cloud:['Nuage',CLOUD],
+tree:['Sapin',()=>[...fuse([poly([[0,-38],[22,-8],[-22,-8]])],[poly([[0,-24],[31,16],[-31,16]])],[poly([[0,-6],[40,42],[-40,42]])],[bar(0,40,0,56,12)]),star(0,-47,11),E(-10,4,3),E(9,12,3),E(-16,31,3),E(2,28,3),E(20,33,3)]]};
+for(const k in PICS)PN[k]=PICS[k][0];
+const pc={};
+const picOf=k=>k==='mine'?traced():pc[k]||(pc[k]=PICS[k][1]());
+const putPic=(k,w,h,cx,cy)=>{const p=picOf(k);if(!p.length)return[];const b=bounds(p),q=Math.min(w/b.w,h/b.h);return p.map(s=>tf(s,(x,y)=>[cx+(x-b.x-b.w/2)*q,cy+(y-b.y-b.h/2)*q]))};
+
+/* ---------- Dessin importé : tout format lisible par le navigateur, converti sur l'appareil, rien n'est envoyé ---------- */
+const PIX=1200;let IMG=null,trk='',trv=[];
+/* Contours au seuil T d'une grille f (dedans = f<T), avec interpolation entre pixels. */
+const contours=(f,W,H,T)=>{const N=W*H,nx=new Int32Array(2*N).fill(-1),seg=[[],[3,0],[0,1],[3,1],[1,2],[3,0,1,2],[0,2],[3,2],[2,3],[2,0],[0,1,2,3],[2,1],[1,3],[1,0],[0,3],[]];
+ for(let y=0;y<H-1;y++)for(let x=0,i=y*W;x<W-1;x++,i++){const c=(f[i]<T)|(f[i+1]<T)<<1|(f[i+W+1]<T)<<2|(f[i+W]<T)<<3;if(!c||c===15)continue;const e=[i,N+i+1,i+W,N+i],s=seg[c];for(let k=0;k<s.length;k+=2)nx[e[s[k]]]=e[s[k+1]]}
+ const out=[];for(let s=0;s<2*N;s++){if(nx[s]<0)continue;const p=[];let c=s;while(nx[c]>=0){const v=c>=N,i=v?c-N:c,j=v?i+W:i+1,t=(T-f[i])/(f[j]-f[i]),x=i%W,y=(i-x)/W;p.push(v?[x,y+t]:[x+t,y]);const n=nx[c];nx[c]=-1;c=n}if(p.length>5)out.push(p)}return out};
+const areaOf=q=>q.reduce((s,[x,y],i)=>{const [X,Y]=q[(i+1)%q.length];return s+x*Y-X*y},0)/2;
+/* Ajuste des courbes entre les angles vifs. */
+const curves=(q,tol)=>{const n=q.length,k=Math.min(7,n>>2),turn=q.map((p,i)=>{const a=q[(i-k+n)%n],b=q[(i+k)%n],u=Math.atan2(p[1]-a[1],p[0]-a[0]),v=Math.atan2(b[1]-p[1],b[0]-p[0]);let d=Math.abs(v-u);return d>Math.PI?2*Math.PI-d:d}),cs=[];
+ if(k>2)for(let i=0;i<n;i++){if(turn[i]<1)continue;let ok=true;for(let j=1;j<=k&&ok;j++)if(turn[(i+j)%n]>turn[i]||turn[(i-j+n)%n]>=turn[i])ok=false;if(ok)cs.push(i)}
+ const fit=(pts,t)=>{const p=new paper.Path({segments:pts,insert:false});p.simplify(tol);if(t){const a=p.firstSegment,z=p.lastSegment;a.handleOut=[t[0]*a.handleOut.length,t[1]*a.handleOut.length];z.handleIn=[-t[0]*z.handleIn.length,-t[1]*z.handleIn.length]}return p.curves.map(c=>{const a=c.point1,b=c.point2;return ['C',a.x+c.handle1.x,a.y+c.handle1.y,b.x+c.handle2.x,b.y+c.handle2.y,b.x,b.y]}).map((c,i)=>i?[c]:[['M',p.firstSegment.point.x,p.firstSegment.point.y],c]).flat()};
+ if(!cs.length){const a=q[n-3]||q[n-1],b=q[3]||q[1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return [...fit([...q,q[0]],[(b[0]-a[0])/l,(b[1]-a[1])/l]),['Z']]}
+ const out=[];cs.forEach((s,j)=>{const e=cs[(j+1)%cs.length],pts=[];for(let i=s;;i=(i+1)%n){pts.push(q[i]);if(i===e&&pts.length>1)break}const f=fit(pts);out.push(...(j?f.slice(1):f))});return [...out,['Z']]};
+const traced=()=>{if(!IMG)return[];const key=[IMG.id,S.imgMode,S.imgT,S.imgInv,S.imgFine].join();if(key===trk)return trv;const {w,h,d}=IMG,W=w+4,H=h+4,[tol,min,rad]={fine:[.6,14,0],mid:[1,45,2],soft:[1.8,160,3]}[S.imgFine],soften=rad*2+Math.min(30,Math.round((IMG.up-1)**2*2)*2);
+ let bg=[255,255,255],clear=0,light=0,solid=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<128)clear++;else{solid++;if(d[i]+d[i+1]+d[i+2]>660)light++}}const alpha=clear>w*h*.02;
+ if(!alpha){const e=[[],[],[]];for(let x=0;x<w;x+=3)for(const y of [0,h-1])for(let c=0;c<3;c++)e[c].push(d[(y*w+x)*4+c]);for(let y=0;y<h;y+=3)for(const x of [0,w-1])for(let c=0;c<3;c++)e[c].push(d[(y*w+x)*4+c]);bg=e.map(a=>a.sort((p,q)=>p-q)[a.length>>1])}
+ const shape=S.imgMode==='shape',byA=alpha&&(shape||light>solid*.97),dark=!alpha&&bg[0]+bg[1]+bg[2]<330,inv=S.imgInv!==(dark&&!shape);
+ let g=new Float32Array(w*h);for(let i=0,j=0;i<g.length;i++,j+=4){const a=d[j+3]/255;if(byA)g[i]=255*(1-a);else if(shape)g[i]=255-Math.min(255,1.6*Math.hypot(d[j]-bg[0],d[j+1]-bg[1],d[j+2]-bg[2]));else{const l=.3*d[j]+.59*d[j+1]+.11*d[j+2];g[i]=l*a+(inv?0:255)*(1-a)}if(inv)g[i]=255-g[i]}
+ for(let r=0;r<soften;r++){const o=new Float32Array(g.length),D=r%2?w:1,L=r%2?h:w,M=r%2?w:h,F=r%2?1:w;for(let m=0;m<M;m++)for(let l=0;l<L;l++){const i=m*F+l*D;o[i]=(g[l?i-D:i]+2*g[i]+g[l<L-1?i+D:i])/4}g=o}
+ const hi=new Float64Array(256);for(const v of g)hi[Math.max(0,Math.min(255,v|0))]++;let sum=0,wb=0,sb=0,best=-1,T=128;hi.forEach((c,v)=>sum+=c*v);for(let t=0;t<256;t++){wb+=hi[t];sb+=t*hi[t];const wf=g.length-wb;if(!wb||!wf)continue;const a=sb/wb,b=(sum-sb)/wf,s=wb*wf*(a-b)**2;if(s>best){best=s;T=(a+b)/2}}
+ T=Math.max(4,Math.min(251,T+S.imgT))+.013;const f=new Float32Array(W*H).fill(255);for(let y=0;y<h;y++)f.set(g.subarray(y*w,y*w+w),(y+2)*W+2);
+ let cs=contours(f,W,H,T).map(q=>[q,areaOf(q)]).filter(q=>Math.abs(q[1])>=min);if(shape)cs=cs.filter(q=>q[1]<0);
+ cs.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));IMG.total=cs.length;cs=cs.slice(0,600);
+ if(shape)cs=cs.filter((c,i)=>!cs.slice(0,i).some(o=>inside(o[0],...c[0][0])));
+ trk=key;return trv=cs.map(c=>curves(c[0],tol*Math.max(1,IMG.up*.6)))};
+const holesIn=p=>{const q=p.map(s=>flat(s,4)[0]);return q.some((a,i)=>q.filter((b,j)=>j!==i&&Math.abs(areaOf(b))>Math.abs(areaOf(a))&&inside(b,...a[0])).length%2)};
+const setImg=(c,url,name,up=1)=>{IMG={up:Math.max(1,up||1),id:Date.now()+Math.random(),w:c.width,h:c.height,d:c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height).data,url,name}};
+const readImg=src=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=src});
+const toCanvas=(i,up)=>{const w=i.naturalWidth||PIX,h=i.naturalHeight||PIX,k=up?PIX/Math.max(w,h):Math.min(1,PIX/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(8,Math.round(w*k));c.height=Math.max(8,Math.round(h*k));c.up=k;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);return c};
+/* Un SVG passe aussi par une image : ses scripts et ses liens externes restent inactifs. Les petites images sont agrandies pour des bords plus doux. */
+const importImg=async file=>{let u;try{let src=file;if(/svg/.test(file.type)||/\.svg$/i.test(file.name)){const doc=new DOMParser().parseFromString(await file.text(),'image/svg+xml'),r=doc.documentElement;if(r.nodeName.toLowerCase()!=='svg')throw 0;const v=(r.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number),W=v.length===4&&v[2]>0?v[2]:parseFloat(r.getAttribute('width'))||300,H=v.length===4&&v[3]>0?v[3]:parseFloat(r.getAttribute('height'))||300;
+   if(v.length!==4)r.setAttribute('viewBox',`0 0 ${W} ${H}`);const k=PIX/Math.max(W,H);r.setAttribute('width',W*k);r.setAttribute('height',H*k);src=new Blob([new XMLSerializer().serializeToString(doc)],{type:'image/svg+xml'})}
+  u=URL.createObjectURL(src);const c=toCanvas(await readImg(u),true);if(src!==file)c.up=1;let data=c.toDataURL('image/png');setImg(c,data,file.name,c.up);if(data.length>2.4e6){const x=c.getContext('2d');x.globalCompositeOperation='destination-over';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);data=c.toDataURL('image/jpeg',.85)}
+  let kept=true;try{localStorage.setItem(KEY+'-dessin',JSON.stringify({name:file.name,data,up:c.up}))}catch(e){kept=false;try{localStorage.removeItem(KEY+'-dessin')}catch(e){}}return kept?'':'Dessin importé, mais trop lourd pour être gardé après fermeture.'}
+ finally{if(u)URL.revokeObjectURL(u)}};
+const recallImg=async()=>{try{const o=JSON.parse(localStorage.getItem(KEY+'-dessin'));if(o){const c=toCanvas(await readImg(o.data));if(!IMG)setImg(c,o.data,o.name,o.up)}}catch(e){}};
+
+/* Dessins sur textile, panneau, plaque de naissance */
+const line1=(t,f,w,h,cx,cy)=>{const b=t&&textBlock([t],f);return b?place(b,fitOf(b,w,h),cx,cy):[]};
+function motif(w,h,o){const t=textBlock(two(o.txt.trim()),o.font),th=t?t.b.h*Math.min(w/t.b.w,h*.26/t.b.h):0,gap=t?h*.05:0,p=putPic(o.pic,w,h-th-gap,0,0),out=[];if(!p.length&&!t)return[];const b=p.length?bounds(p):{y:0,h:0},T=t?place(t,th/t.b.h,0,b.y+b.h+gap+th/2):[];
+ const split=o.split&&p.length&&t;if(p.length)out.push({name:'Dessin',cut:split?p:[...p,...T],pen:[],fold:[]});if(split||!p.length)out.push({name:'Texte',cut:T,pen:[],fold:[]});return out}
+const PLATE={round:[SH0('round'),.5,.5,.84,.82],oval:[SH0('oval'),.5,.5,.68,.68],circle:[SH0('circle'),.5,.5,.66,.74],heart:[SH0('heart'),.5,.42,.64,.52],
+ arch:[(w,h)=>{const r=Math.min(w/2,h*.6);return [['M',0,h],['L',0,r],['C',0,r*(1-K),w/2*(1-K),0,w/2,0],['C',w/2*(1+K),0,w,r*(1-K),w,r],['L',w,h],['Z']]},.5,.56,.76,.76],
+ house:[(w,h)=>poly([[w/2,0],[w,h*.3],[w,h],[0,h],[0,h*.3]]),.5,.6,.82,.66],
+ cloud:[(w,h)=>{const p=CLOUD(),b=bounds(p);return tf(p[0],(x,y)=>[(x-b.x)*w/b.w,(y-b.y)*h/b.h])},.5,.57,.74,.66]};
+function SH0(k){return (w,h)=>SH[k](w,h)}
+const dress=(P,ink,o,sheet)=>{if(!ink.length)return [P];if(o.style!=='glue'){P[o.style].push(...ink);return [P]}return [P,{name:sheet,cut:ink,pen:[],fold:[]}]};
+function board(w,h,o){const [f,fx,fy,fw,fh]=PLATE[o.shape],P={name:'Panneau',cut:[f(w,h)],pen:[],fold:[]},one=/oval|arch|house/.test(o.shape),hy=o.shape==='house'?h*.12+4:9;let y0=h*(fy-fh/2),y1=h*(fy+fh/2);const cx=w*fx,bw=w*fw;
+ if(o.hang){P.cut.push(...(one?[w/2]:[w*.14,w*.86]).map(x=>ell(x,hy,2.5)));y0=Math.max(y0,hy+6)}
+ const L=lines(o.txt).slice(0,6).map(l=>textBlock([l],o.font)).filter(Boolean),H=y1-y0,ph=o.draw?(L.length?H*.5:H):0,ink=o.draw?putPic(o.pic,bw,ph*.94,cx,y0+ph/2):[];
+ if(L.length){const s=(H-ph)/L.length,k=Math.min(...L.map(t=>fitOf(t,bw,s*.78)));L.forEach((t,i)=>ink.push(...place(t,k,cx,y0+ph+s*(i+.5))))}
+ return dress(P,ink,o,'Motif et texte')}
+function birth(w,h,o){if(o.shape==='circle')w=h=Math.min(w,h);const [f,fx,fy,fw,fh]=PLATE[o.shape],P={name:'Plaque',cut:[f(w,h)],pen:[],fold:[]},bw=w*fw,H=h*fh,cx=w*fx,info=[o.date.trim(),o.meas.trim()].filter(Boolean),row=H*.12,ph=H*.42,nh=H-ph-info.length*row,y=h*(fy-fh/2);
+ const ink=[...putPic(o.pic,bw*.8,ph*.95,cx,y+ph/2),...line1(o.txt.trim(),o.font,bw,nh*.82,cx,y+ph+nh/2)],L=info.map(t=>textBlock([t],o.font2)).filter(Boolean);if(L.length){const k=Math.min(...L.map(t=>fitOf(t,bw*.86,row*.66)));L.forEach((t,i)=>ink.push(...place(t,k,cx,y+ph+nh+row*(i+.55))))}
+ if(o.hang)P.cut.push(ell(w/2,o.shape==='heart'?h*.17+7:o.shape==='cloud'?h*.05+6:8,2));return dress(P,ink,o,'Dessin et texte')}
+
 /* ---------- Mise en planche ---------- */
 const LAY=['cut','slit','pen','fold','ink'];
 const norm=(p,rot)=>{const b=bounds([...p.cut,...(p.slit||[])]),f=rot?(x,y)=>[b.y+b.h-y,x-b.x]:(x,y)=>[x-b.x,y-b.y],q={...p,w:rot?b.h:b.w,h:rot?b.w:b.h};for(const k of LAY)q[k]=(p[k]||[]).map(s=>tf(s,f));if(p.lab)q.lab=f(...p.lab);return q};
@@ -398,7 +515,7 @@ const layout=(ps,W,H,g)=>{const n=ps.length,opts=n<4?[...Array(2**n)].map((_,m)=
 
 /* ---------- État ---------- */
 const preD=(m,p)=>Object.fromEntries(Object.keys(m.f).map(k=>[k,p[k]]));
-const DEF={tab:'box',model:'tray',dims:Object.fromEntries(Object.entries(M).map(([k,m])=>[k,preD(m,Object.values(m.pre)[0])])),sel:Object.fromEntries(Object.keys(TABS).filter(t=>t!=='box'&&t!=='lab').map(t=>[t,Object.keys(M).find(k=>M[k].t===t)])),opts:Object.fromEntries(Object.entries(M).filter(([,m])=>m.o).map(([k,m])=>[k,Object.fromEntries(Object.entries(m.o).map(([q,x])=>[q,x.v??Object.keys(x.s)[0]]))])),deco:'heart',boxtxt:'Pour toi',boxfont:'pacifico',list:'Farine\nSucre\nRiz\nPâtes\nThé vert\nCafé\nÉpices\nLevure',mode:'pen',shape:'round',lw:6,lh:3,font:'pacifico',hole:'none',c1:'#fff3d6',c2:'#14282a',same:true,frame:false,mach:'maker',sheet:'a4',cw:15,ch:20,fold:'score'};
+const DEF={tab:'box',model:'tray',dims:Object.fromEntries(Object.entries(M).map(([k,m])=>[k,preD(m,Object.values(m.pre)[0])])),sel:Object.fromEntries(Object.keys(TABS).filter(t=>t!=='box'&&t!=='lab').map(t=>[t,Object.keys(M).find(k=>M[k].t===t)])),opts:Object.fromEntries(Object.entries(M).filter(([,m])=>m.o).map(([k,m])=>[k,Object.fromEntries(Object.entries(m.o).map(([q,x])=>[q,x.v??Object.keys(x.s)[0]]))])),deco:'heart',boxtxt:'Pour toi',boxfont:'pacifico',list:'Farine\nSucre\nRiz\nPâtes\nThé vert\nCafé\nÉpices\nLevure',mode:'pen',shape:'round',lw:6,lh:3,font:'pacifico',hole:'none',c1:'#fff3d6',c2:'#14282a',same:true,frame:false,imgMode:'lines',imgT:0,imgInv:false,imgFine:'mid',mach:'maker',sheet:'a4',cw:15,ch:20,fold:'score'};
 const LP={'Pots de cuisine':{list:DEF.list,mode:'pen',shape:'round',lw:6,lh:3,font:'pacifico',hole:'none',frame:true},
 'Marque-places':{list:'Léa / Table 1\nHugo / Table 1\nInès / Table 2\nPaul / Table 2',mode:'pen',shape:'oval',lw:8,lh:5,font:'dancing',hole:'none',frame:true},
 'Cadeaux':{list:'Joyeux Noël x4\nBon anniversaire x4',mode:'pen',shape:'tag',lw:8,lh:4,font:'pacifico',hole:'left',frame:false},
@@ -411,7 +528,7 @@ const SHEETS={maker:{a4:['A4',210,297],m30:['Tapis 30 × 30 cm',297,297],m60:['T
 let S,sheets=[],page=0,hist=[],ready=false,last='';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const merge=o=>{const s=clone(DEF);if(o&&typeof o==='object')for(const k in s)if(k==='dims'){for(const m in s.dims)for(const f in s.dims[m])if(isFinite(o.dims?.[m]?.[f]))s.dims[m][f]=+o.dims[m][f]}else if(k==='sel'){for(const t in s.sel)if(M[o.sel?.[t]]?.t===t)s.sel[t]=o.sel[t]}else if(k==='opts'){for(const m in s.opts)for(const q in s.opts[m]){const v=o.opts?.[m]?.[q],x=M[m].o[q];if(typeof v===typeof s.opts[m][q]&&(!x.s||x.s[v])&&(x.t!=='font'||FN[v]))s.opts[m][q]=v}}else if(typeof o[k]===typeof s[k])s[k]=o[k];
- if(!M[s.model]||M[s.model].t)s.model='tray';if(!TABS[s.tab])s.tab='box';for(const [k,d] of [['font','pacifico'],['boxfont','pacifico']])if(!FN[s[k]])s[k]=d;if(!SH[s.shape])s.shape='round';if(!SHEETS[s.mach])s.mach='maker';return s};
+ if(!M[s.model]||M[s.model].t)s.model='tray';if(!TABS[s.tab])s.tab='box';for(const [k,d] of [['font','pacifico'],['boxfont','pacifico']])if(!FN[s[k]])s[k]=d;if(!SH[s.shape])s.shape='round';if(!['lines','shape'].includes(s.imgMode))s.imgMode='lines';if(!['fine','mid','soft'].includes(s.imgFine))s.imgFine='mid';if(!(Math.abs(s.imgT)<=100))s.imgT=0;if(!SHEETS[s.mach])s.mach='maker';return s};
 const area=()=>{const L=S.mach==='joy'?[208,297]:[297,597];if(S.sheet==='cust')return [Math.min(S.cw*10,L[0]),Math.min(S.ch*10,L[1])];const q=SHEETS[S.mach][S.sheet];return [q[1],q[2]]};
 /* Hors boîtes et étiquettes : une planche par matière ou couleur (p.sheet, sinon p.name). */
 const lay=(d,W,H)=>{const ps=boxParts(d,S);if(S.tab==='box')return layout(ps,W,H,4);const out=[],gr={};for(const p of ps)(gr[p.sheet||p.name]??=[]).push(p);
@@ -431,13 +548,15 @@ const sync=()=>{const box=S.tab!=='lab',plain=S.tab==='box',cur=mk(),m=M[cur];
  for(const t in TABS)$('tab-'+t).setAttribute('aria-pressed',S.tab===t);$('g-box').hidden=!plain;$('p-box').hidden=!box;$('p-lab').hidden=box;$('mount').hidden=!box;
  document.querySelectorAll('#models button').forEach(b=>{b.hidden=(M[b.dataset.m].t||'box')!==S.tab;b.setAttribute('aria-pressed',b.dataset.m===cur)});
  if(shown!==cur){shown=cur;$('dims').innerHTML=Object.entries(m.f).map(([k,n])=>`<label>${n} (cm)<input id="dim-${k}" data-d="${k}" data-n="${m.r[k]}" inputmode="decimal"></label>`).join('');
-  const O=Object.entries(m.o||{}),one=([k,x])=>{const a=`id="o-${k}" data-o="${k}"`;return x.t==='chk'?`<label class="chk"><input type="checkbox" ${a}>${x.n}</label>`:x.t==='seed'?`<div class="chips"><button type="button" id="o-${k}" data-seed="${k}">${x.n}</button></div>`:`<label${x.t==='area'?' style="grid-column:1/-1"':''}>${x.n}${x.t==='area'?`<textarea ${a} style="min-height:96px" spellcheck="false"></textarea>`:x.s||x.t==='font'?`<select ${a}>${optHtml(x.s||FN)}</select>`:`<input ${a} maxlength="40">`}</label>`},chk=([,x])=>x.t==='chk'||x.t==='seed';
+  const O=Object.entries(m.o||{}),one=([k,x])=>{const a=`id="o-${k}" data-o="${k}"`;const pic=q=>{if(!ready)return '';const p=picOf(q),b=bounds(p);return `<svg viewBox="${b.x} ${b.y} ${b.w} ${b.h}" aria-hidden="true"><path d="${dstr(p)}"/></svg>`};if(x.t==='pic')return `<div class="pics" id="o-${k}">${x.n}<div>${Object.keys(PICS).map(q=>`<button type="button" id="pic-${q}" data-pic="${q}" title="${PN[q]}" aria-label="${PN[q]}">${pic(q)}</button>`).join('')}<button type="button" class="own" id="pic-mine" data-pic="mine">Importer mon dessin</button></div></div>`;return x.t==='chk'?`<label class="chk"><input type="checkbox" ${a}>${x.n}</label>`:x.t==='seed'?`<div class="chips"><button type="button" id="o-${k}" data-seed="${k}">${x.n}</button></div>`:`<label${x.t==='area'?' style="grid-column:1/-1"':''}>${x.n}${x.t==='area'?`<textarea ${a} style="min-height:96px" spellcheck="false"></textarea>`:x.s||x.t==='font'?`<select ${a}>${optHtml(x.s||FN)}</select>`:`<input ${a} maxlength="40">`}</label>`},chk=([,x])=>x.t==='chk'||x.t==='seed';
   $('opts').innerHTML=O.filter(x=>!chk(x)).map(one).join('');$('optchk').innerHTML=O.filter(chk).map(one).join('');$('boxpre').innerHTML=Object.keys(m.pre).map((k,i)=>`<button type="button" id="bp-${i}" data-b="${k}">${k}</button>`).join('')}
  const sk=S.mach+'';if($('sheet').dataset.m!==sk){$('sheet').dataset.m=sk;$('sheet').innerHTML=Object.entries(SHEETS[S.mach]).map(([k,q])=>`<option value="${k}">${q[0]}</option>`).join('')}
  if(!SHEETS[S.mach][S.sheet])S.sheet='a4';if(S.mach==='joy')S.fold='dash';
  document.querySelectorAll('[data-k],[data-d],[data-o]').forEach(e=>{const v=e.dataset.k?S[e.dataset.k]:e.dataset.o?S.opts[cur][e.dataset.o]:S.dims[cur][e.dataset.d];if(e.type==='checkbox')e.checked=v;else if(e!==document.activeElement||e.tagName==='SELECT')e.value=typeof v==='number'?String(v).replace('.',','):v;if(e!==document.activeElement)e.classList.remove('bad')});
  const t=S.deco==='pen'||S.deco==='cut',only=S.mode==='only',pr=S.mode==='print';
- for(const [k,x] of Object.entries(m.o||{}))if(x.if)$('o-'+k).closest('label').hidden=!x.if(S.opts[cur]);
+ for(const [k,x] of Object.entries(m.o||{}))if(x.if){const e=$('o-'+k);(e.closest('label')||e).hidden=!x.if(S.opts[cur])}
+ const po=m.o?.pic,mine=!!po&&(!po.if||po.if(S.opts[cur]))&&S.opts[cur].pic==='mine';$('p-img').hidden=!mine;document.querySelectorAll('[data-pic]').forEach(e=>e.setAttribute('aria-pressed',S.opts[cur].pic===e.dataset.pic));
+ if(mine){$('img-set').hidden=$('l-imgInv').hidden=$('img-th').hidden=!IMG;$('img-pick').textContent=IMG?'Changer d’image':'Choisir une image';if(IMG){if($('img-th').src!==IMG.url)$('img-th').src=IMG.url;$('img-name').textContent=IMG.name+(IMG.up>2.5?' : petite image, bords moins nets. Une image de plus de 600 pixels serait plus précise.':'')}}
  $('l-boxtxt').hidden=$('l-boxfont').hidden=!t;for(const i of ['l-shape','l-hole','l-frame'])$(i).hidden=only;$('l-c1').hidden=$('l-c2').hidden=!pr;$('lw-t').textContent=only?'Largeur maximale (cm)':'Largeur (cm)';
  document.querySelectorAll('.cust').forEach(e=>e.hidden=S.sheet!=='cust');$('l-fold').hidden=!box||m.nf||S.mach==='joy';$('undo').disabled=!hist.length;
  $('foldhint').hidden=!box||m.nf;$('foldhint').textContent=S.mach==='joy'?'La Joy Xtra n’a pas d’outil de rainage : les plis sont des pointillés découpés à la lame.':S.fold==='score'?'À marquer avec le stylet ou la roue de rainage de la Maker 4.':'Pointillés découpés à la lame, si vous n’avez pas l’outil de rainage.'};
@@ -459,12 +578,12 @@ const steps=s=>{const box=S.tab!=='lab',joy=S.mach==='joy',pr=!box&&S.mode==='pr
 const asmOf=()=>{const o=optsOf(),d=S.dims[mk()],a=M[mk()].asm.filter(x=>o.back!==false||!x.startsWith('Collez la couverture'));if(S.tab==='card'&&o.env)a.push('Enveloppe : pliez les côtés, puis le bas, et collez le bas sur les côtés.'+(d.b>d.a?' La carte s’y glisse couchée.':''));return a};
 const render=()=>{if(!ready)return;let r=null,err='',big=false;try{r=build()}catch(e){console.error(e);err='Ce réglage ne peut pas être calculé. Changez une dimension.'}
  const w=$('warn');w.hidden=true;w.textContent='';
- if(r&&!r.length)err=S.tab==='lab'?'Écrivez au moins une étiquette.':'Écrivez un texte.';
+ if(S.tab!=='box'&&S.tab!=='lab'&&!$('p-img').hidden&&(!IMG||!traced().length))err=IMG?'Rien à découper avec ces réglages. Essayez « Plus fin ou plus épais », ou « Inverser clair et foncé ».':'Choisissez une image à importer.';else if(r&&!r.length)err=S.tab==='lab'?'Écrivez au moins une étiquette.':'Écrivez un texte.';
  if(!r&&!err){big=true;const [z,W]=needs();err=`${S.tab!=='lab'?'À plat, avant pliage ou montage, une pièce':'L’étiquette'} mesure ${cm(z.w)} × ${cm(z.h)} cm. Le format choisi fait ${cm(W[0])} × ${cm(W[1])} cm.`}
  sheets=r||[];page=Math.min(page,Math.max(0,sheets.length-1));
  if(err){w.hidden=false;w.append(err);if(big){const f=Object.keys(SHEETS[S.mach]).find(k=>{if(k==='cust')return;const q=SHEETS[S.mach][k];return fits(q[1],q[2])});if(f){const b=document.createElement('button');b.type='button';b.id='bigger';b.textContent=`Passer au format ${SHEETS[S.mach][f][0]}`;b.style.cssText='display:block';b.onclick=()=>{push();S.sheet=f;page=0;update()};w.append(b)}}
  if(big&&S.tab!=='lab'){const b=document.createElement('button');b.type='button';b.id='fit';b.textContent='Réduire pour que ça rentre';b.style.display='block';b.onclick=shrink;w.append(b)}}
- else{const bad=(S.tab==='box'&&S.deco==='cut'&&S.boxfont!=='pochoir')||(S.tab==='lab'&&S.mode==='cut'&&S.font!=='pochoir')||(S.tab!=='box'&&S.tab!=='lab'&&optsOf().style==='cut'&&optsOf().font!=='pochoir');if(bad){w.hidden=false;w.textContent='Le centre des lettres a, e, o va tomber. La police Pochoir l’évite.'}}
+ else{const bad=(S.tab==='box'&&S.deco==='cut'&&S.boxfont!=='pochoir')||(S.tab==='lab'&&S.mode==='cut'&&S.font!=='pochoir')||(S.tab!=='box'&&S.tab!=='lab'&&optsOf().style==='cut'&&optsOf().font!=='pochoir');const po=M[mk()].o?.pic,oo=optsOf(),on=S.tab!=='box'&&S.tab!=='lab'&&po&&(!po.if||po.if(oo));const tx=[];if(bad)tx.push('Le centre des lettres a, e, o va tomber. La police Pochoir l’évite.');if(on&&(oo.style==='cut'||oo.style==='pic')&&holesIn(picOf(oo.pic)))tx.push('Les petits morceaux à l’intérieur du dessin vont se détacher : gardez-les pour les coller, ou choisissez un dessin plein.');if(on&&oo.pic==='mine'&&IMG?.total>150)tx.push(`Dessin très détaillé : ${IMG.total} contours. Choisissez des détails « Adoucis » ou une image plus simple.`);if(tx.length){w.hidden=false;w.textContent=tx.join(' ')}}
  const s=sheets[page];$('bar').hidden=!s;$('dl').disabled=!s;$('nav').hidden=sheets.length<2;
  if(s){const z=`${cm(s.b.w)} × ${cm(s.b.h)} cm`,n=sheets.reduce((a,q)=>a+q.n,0);$('size').textContent=S.tab==='box'?z:s.name?`${s.name}${s.no?` ${s.no}/${s.nb}`:''} : ${z}`:`${n} étiquette${n>1?'s':''}, planche de ${z}`;$('pg').textContent=`${page+1} / ${sheets.length}`;$('prev').disabled=!page;$('next').disabled=page===sheets.length-1;$('dl').textContent=s.name&&sheets.length>1?`Télécharger : ${s.name.toLowerCase()}${s.no?' '+s.no:''}`:sheets.length>1?`Télécharger la planche ${page+1}`:'Télécharger le SVG';$('check').textContent=`Largeur à vérifier : ${cm(s.b.w)} cm`}else $('check').textContent='';
  $('steps').innerHTML=steps(s).map(x=>`<li>${x}</li>`).join('');$('asm').innerHTML=asmOf().map(x=>`<li>${x}</li>`).join('');draw()};
@@ -478,9 +597,10 @@ document.querySelector('.panel').addEventListener('input',e=>{const t=e.target,k
  if(q){const o=S.opts[mk()];o[q]=v;if(q==='style'&&v==='cut'&&o.font)o.font='pochoir'}else if(d)S.dims[mk()][d]=v;else S[k]=v;if(k==='mach'){S.fold=v==='joy'?'dash':'score'}if(k==='mode'&&v==='cut')S.font='pochoir';if(k==='deco'&&v==='cut')S.boxfont='pochoir';if(k==='shape'&&v==='tag'&&S.hole==='none')S.hole='left';page=0;update()});
 document.querySelector('.panel').addEventListener('focusout',()=>{last='';setTimeout(sync)});
 document.querySelector('.app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
- if(/^tab-/.test(b.id))S.tab=b.id.slice(4);else if(D.m){push();if(M[D.m].t)S.sel[M[D.m].t]=D.m;else S.model=D.m}else if(D.seed){push();S.opts[mk()][D.seed]=String(1+Math.floor(Math.random()*99999))}else if(D.b){push();const m=M[mk()],p=m.pre[D.b];S.dims[mk()]=preD(m,p);if(p.o)Object.assign(S.opts[mk()],p.o)}else if(D.p){push();Object.assign(S,LP[D.p],{same:true})}
+ if(/^tab-/.test(b.id))S.tab=b.id.slice(4);else if(D.m){push();if(M[D.m].t)S.sel[M[D.m].t]=D.m;else S.model=D.m}else if(D.pic){push();S.opts[mk()].pic=D.pic;if(D.pic==='mine'&&!IMG)$('img-file').click()}else if(b.id==='img-pick'){$('img-file').click();return}else if(D.seed){push();S.opts[mk()][D.seed]=String(1+Math.floor(Math.random()*99999))}else if(D.b){push();const m=M[mk()],p=m.pre[D.b];S.dims[mk()]=preD(m,p);if(p.o)Object.assign(S.opts[mk()],p.o)}else if(D.p){push();Object.assign(S,LP[D.p],{same:true})}
  else if(b.id==='undo'){if(hist.length)S=merge(JSON.parse(hist.pop()))}else if(b.id==='reset'){push();const t=S.tab;S=clone(DEF);S.tab=t}
  else if(b.id==='prev'||b.id==='next'){page+=b.id==='next'?1:-1;$('msg').textContent='';render();return}else return;page=0;update()});
+$('img-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let t='';$('msg').textContent='Lecture du dessin…';try{t=await importImg(f);push();S.imgT=0;S.imgInv=false;page=0;update()}catch(x){t='Cette image ne peut pas être lue. Essayez une photo, un PNG, un JPG ou un SVG.'}$('msg').textContent=t};
 const svgOut=s=>{const k=72/25.4,b=s.b,W=b.w*k,H=b.h*k,d=p=>dstr(p,k,b.x,b.y),pr=S.tab==='lab'&&S.mode==='print',f=S.tab!=='lab'?(S.fold==='dash'?s.fold.flatMap(dash):s.fold):[];
  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${(b.w/25.4).toFixed(4)}in" height="${(b.h/25.4).toFixed(4)}in" viewBox="0 0 ${W.toFixed(3)} ${H.toFixed(3)}">\n<path id="coupe" d="${d(s.cut)}" fill="${pr?esc(S.c1):'#000000'}" fill-rule="evenodd"/>\n${s.slit.length?`<path id="fentes" d="${d(s.slit)}" fill="none" stroke="#000000" stroke-width="0.7"/>\n`:''}${f.length?`<path id="plis" d="${d(f)}" fill="none" stroke="#e02020" stroke-width="0.7"/>\n`:''}${s.pen.length?`<path id="stylo" d="${d(s.pen)}" fill="none" stroke="#1d57c9" stroke-width="0.7"/>\n`:''}${s.ink.length?`<path id="impression" d="${d(s.ink)}" fill="${esc(S.c2)}" fill-rule="evenodd"/>\n`:''}</svg>\n`};
 const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -492,7 +612,7 @@ $('dl').onclick=async()=>{const s=sheets[page];if(!s)return;const base=S.tab==='
 if(ios)document.querySelector('#steps').insertAdjacentHTML('beforebegin','<p class="hint" style="margin-bottom:10px">Sur iPad et iPhone, touchez « Télécharger », puis « Enregistrer dans Fichiers ». Dans Design Space, importez le SVG depuis Fichiers.</p>');
 if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{});
 const ro=new ResizeObserver(()=>ready&&draw());ro.observe($('mat'));
-const start=d=>{let o=d&&d.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=merge(o);page=(d&&d.page)|0;sync();setTimeout(()=>{try{load();ready=true;render()}catch(e){console.error(e);$('size').textContent='Les outils de tracé n’ont pas pu se charger. Rechargez la page.'}},20)};
+const start=d=>{let o=d&&d.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=merge(o);page=(d&&d.page)|0;sync();setTimeout(()=>{try{load();ready=true;shown='';sync();render();recallImg().then(()=>{if(IMG){sync();render()}})}catch(e){console.error(e);$('size').textContent='Les outils de tracé n’ont pas pu se charger. Rechargez la page.'}},20)};
 start();
 }
 </script>
