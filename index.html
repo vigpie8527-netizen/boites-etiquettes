@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Boîtes et étiquettes</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Gabarits de boîtes et d’étiquettes en SVG pour machines de découpe.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f827c">
+<meta name="apple-mobile-web-app-title" content="Boîtes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:Fredoka;src:url(fredoka-600.woff2);font-weight:500 600;font-display:swap}
+@font-face{font-family:"Nunito Sans";src:url(nunito-400.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:"Nunito Sans";src:url(nunito-700.woff2);font-weight:700;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1f1f);--ink:light-dark(#14282a,#eaf5f3);--soft:light-dark(#53686a,#a5bdbb);--line:light-dark(#c9d8d6,#34504f);--pick:light-dark(#dff3f0,#1b4342);--mat:light-dark(#0f827c,#0b5652);--hot:light-dark(#d83a22,#ff8a73);--btn:#d83a22}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,button,summary{font-family:Fredoka,"Nunito Sans",sans-serif}
+h1{font-size:32px;line-height:1.05;font-weight:600;margin:0}h2{font-size:20px;font-weight:600;margin:0 0 10px}
+p{margin:0}button{font-size:16px;font-weight:500;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr)}
+header{padding:18px 16px 14px;display:grid;gap:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--mat);border-radius:14px;overflow:hidden}
+.tabs button{border:0;background:none;min-height:46px;font-size:18px}
+.tabs [aria-pressed=true]{background:var(--mat);color:#fff}
+.view{background:var(--mat);color:#fff;position:sticky;top:0;z-index:2;padding:10px 16px 12px;display:grid;gap:8px}
+#mat{display:block;width:100%;height:36vh;min-height:210px}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bar p{font-size:15px;line-height:1.35;flex:1 1 150px}
+.nav{display:flex;gap:6px;align-items:center;font-size:15px}
+.nav button{width:44px;height:44px;border-radius:12px;border:2px solid #ffffff88;background:none;color:#fff;font-size:20px}
+.nav button:disabled{opacity:.35}
+.dl{border:0;border-radius:14px;background:var(--btn);color:#fff;min-height:48px;padding:0 18px;font-size:17px}
+.dl:disabled{opacity:.5}
+#warn{background:#fff;color:#8c1d0c;border-radius:12px;padding:8px 12px;font-size:15px}
+#warn button{border:0;background:#8c1d0c;color:#fff;border-radius:10px;min-height:44px;padding:0 14px;margin-top:6px}
+@media(min-width:760px){
+.app{grid-template-columns:minmax(330px,410px) minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
+header{padding:26px 26px 14px}.panel{grid-row:2}
+.view{grid-column:2;grid-row:1/3;height:100vh;padding:22px;grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+#mat{height:100%}}
+</style>
+<main class="app">
+<header>
+<h1>Boîtes et étiquettes</h1>
+<div class="tabs"><button id="tab-box" type="button">Boîtes</button><button id="tab-lab" type="button">Étiquettes</button></div>
+</header>
+<section class="view" aria-label="Aperçu de la planche">
+<svg id="mat" role="img" aria-label="Aperçu sur le tapis de découpe"></svg>
+<div id="foot">
+<div id="warn" role="alert" hidden></div>
+<div class="bar" id="bar"><p id="size" aria-live="polite">Préparation des polices…</p>
+<div class="nav" id="nav" hidden><button id="prev" type="button" aria-label="Planche précédente">‹</button><span id="pg"></span><button id="next" type="button" aria-label="Planche suivante">›</button></div>
+<button class="dl" id="dl" type="button" disabled>Télécharger le SVG</button></div>
+<p id="msg" role="status" style="font-size:15px"></p>
+</div>
+</section>
+<style>
+.panel{padding:18px 16px 40px;display:grid;gap:26px;align-content:start}
+@media(min-width:760px){.panel{padding:6px 26px 60px}}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:12px}
+.models{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.models button{border:2px solid var(--line);border-radius:14px;background:none;padding:8px 4px;font-size:14px;line-height:1.15;display:grid;gap:4px;justify-items:center;align-content:start}
+.models svg{width:46px;height:40px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.models [aria-pressed=true]{background:var(--pick);border-color:var(--mat)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button,.ghost{border:2px solid var(--line);background:none;border-radius:22px;min-height:44px;padding:0 14px;font-size:15px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:15px;align-content:end}
+input,select,textarea{font:16px "Nunito Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;min-height:46px;padding:8px 12px;width:100%}
+textarea{min-height:150px;line-height:1.5;resize:vertical}
+input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--mat);flex:none}
+input[type=color]{padding:4px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px}
+input.bad{border-color:var(--hot)}
+.hint{color:var(--soft);font-size:14.5px}
+ol{margin:0;padding-left:22px;display:grid;gap:8px}
+#check{font-family:Fredoka,sans-serif;font-size:26px;line-height:1.1;color:var(--hot);margin:0 0 12px}
+</style>
+<section class="panel">
+<fieldset id="p-box">
+<h2>Modèle</h2>
+<div class="models" id="models"></div>
+<div class="chips" id="boxpre"></div>
+<div class="g" id="dims"></div>
+<div class="g">
+<label>Décor<select id="deco" data-k="deco"><option value="none">Aucun</option><option value="heart">Cœur découpé</option><option value="star">Étoile découpée</option><option value="circle">Rond découpé</option><option value="pen">Texte au stylo</option><option value="cut">Texte découpé</option></select></label>
+<label id="l-boxtxt">Texte<input id="boxtxt" data-k="boxtxt" maxlength="40"></label>
+<label id="l-boxfont">Police<select id="boxfont" data-k="boxfont" class="fonts"></select></label>
+</div>
+</fieldset>
+<fieldset id="p-lab" hidden>
+<h2>Point de départ</h2>
+<div class="chips" id="labpre"></div>
+<label for="list">Une étiquette par ligne<textarea id="list" data-k="list" spellcheck="false"></textarea></label>
+<p class="hint">« Farine x3 » en fait trois. « Léa / Table 4 » écrit sur deux lignes.</p>
+<div class="g">
+<label>Résultat<select id="mode" data-k="mode"><option value="pen">Texte au stylo</option><option value="cut">Texte découpé dans l’étiquette</option><option value="only">Lettres seules (vinyle, flex)</option><option value="print">Imprimé puis découpé</option></select></label>
+<label id="l-shape">Forme<select id="shape" data-k="shape"><option value="round">Coins arrondis</option><option value="rect">Rectangle</option><option value="tag">Étiquette cadeau</option><option value="oval">Ovale</option><option value="circle">Rond</option><option value="scallop">Festonnée</option><option value="banner">Fanion</option><option value="heart">Cœur</option></select></label>
+<label><span id="lw-t">Largeur (cm)</span><input id="lw" data-k="lw" data-n="1,60" inputmode="decimal"></label>
+<label><span>Hauteur (cm)</span><input id="lh" data-k="lh" data-n="0.8,60" inputmode="decimal"></label>
+<label>Police<select id="font" data-k="font" class="fonts"></select></label>
+<label id="l-hole">Trous<select id="hole" data-k="hole"><option value="none">Aucun</option><option value="top">En haut, pour un ruban</option><option value="left">À gauche</option><option value="both">Des deux côtés</option><option value="sew">Tout autour, à coudre</option></select></label>
+<label id="l-c1">Fond imprimé<input type="color" id="c1" data-k="c1"></label>
+<label id="l-c2">Texte imprimé<input type="color" id="c2" data-k="c2"></label>
+</div>
+<label class="chk"><input type="checkbox" id="same" data-k="same">Même taille de lettres partout</label>
+<label class="chk" id="l-frame"><input type="checkbox" id="frame" data-k="frame">Filet décoratif au bord</label>
+</fieldset>
+<fieldset>
+<h2>Machine et support</h2>
+<div class="g">
+<label>Machine<select id="mach" data-k="mach"><option value="maker">Cricut Maker 4</option><option value="joy">Cricut Joy Xtra</option></select></label>
+<label>Format<select id="sheet" data-k="sheet"></select></label>
+<label class="cust">Largeur (cm)<input id="cw" data-k="cw" data-n="3,30" inputmode="decimal"></label>
+<label class="cust">Longueur (cm)<input id="ch" data-k="ch" data-n="3,60" inputmode="decimal"></label>
+<label id="l-fold">Plis<select id="fold" data-k="fold"><option value="score">Trait à rainer</option><option value="dash">Pointillés découpés</option></select></label>
+</div>
+<p class="hint" id="foldhint"></p>
+<div class="chips"><button id="undo" type="button">Annuler</button><button id="reset" type="button">Tout réinitialiser</button></div>
+</fieldset>
+<div><h2>Dans Design Space</h2><p id="check"></p><ol id="steps"></ol></div>
+<div id="mount"><h2>Montage</h2><ol id="asm"></ol></div>
+</section>
+</main>
+<script src="opentype.min.js"></script>
+<script src="paper-core.min.js"></script>
+<script src="fonts.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cm=v=>(v/10).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:2});
+const num=v=>parseFloat(String(v).replace(',','.'));
+const KEY='boites-etiquettes-v1';
+
+/* ---------- Géométrie : un tracé = liste de [commande, coordonnées…], en millimètres ---------- */
+const poly=(p,close=true)=>[...p.map((q,i)=>[i?'L':'M',...q]),...(close?[['Z']]:[])];
+const K=.5523;
+const ell=(cx,cy,rx,ry=rx)=>[['M',cx+rx,cy],['C',cx+rx,cy+ry*K,cx+rx*K,cy+ry,cx,cy+ry],['C',cx-rx*K,cy+ry,cx-rx,cy+ry*K,cx-rx,cy],['C',cx-rx,cy-ry*K,cx-rx*K,cy-ry,cx,cy-ry],['C',cx+rx*K,cy-ry,cx+rx,cy-ry*K,cx+rx,cy],['Z']];
+const tf=(p,f)=>p.map(c=>{const o=[c[0]];for(let i=1;i<c.length;i+=2)o.push(...f(c[i],c[i+1]));return o});
+const flat=(p,n=16)=>{const out=[];let cur=[],x=0,y=0;for(const c of p){if(c[0]==='M'){cur=[[c[1],c[2]]];out.push(cur);[x,y]=[c[1],c[2]]}else if(c[0]==='L'){cur.push([c[1],c[2]]);[x,y]=[c[1],c[2]]}else if(c[0]==='C'){for(let i=1;i<=n;i++){const t=i/n,u=1-t;cur.push([u**3*x+3*u*u*t*c[1]+3*u*t*t*c[3]+t**3*c[5],u**3*y+3*u*u*t*c[2]+3*u*t*t*c[4]+t**3*c[6]])}[x,y]=[c[5],c[6]]}}return out};
+const bounds=ps=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of ps)for(const s of flat(p))for(const [x,y] of s){if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>d)d=y}return {x:a,y:b,w:c-a,h:d-b}};
+const dstr=(ps,k=1,ox=0,oy=0)=>ps.map(p=>p.map(c=>c[0]+c.slice(1).map((v,i)=>+((v-(i%2?oy:ox))*k).toFixed(3)).join(' ')).join('')).join('');
+const dash=line=>{const out=[],CUT=3,GAP=2.5;for(const pts of flat(line)){let len=0;const seg=[];for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push([len,l]);len+=l}
+ const at=s=>{let i=seg.findIndex(q=>s<=q[0]+q[1]+1e-6);if(i<0)i=seg.length-1;const t=seg[i][1]?(s-seg[i][0])/seg[i][1]:0;return [pts[i][0]+(pts[i+1][0]-pts[i][0])*t,pts[i][1]+(pts[i+1][1]-pts[i][1])*t]};
+ const n=Math.max(1,Math.floor((len-GAP)/(CUT+GAP))),g=(len-n*CUT)/(n+1);if(g<0)continue;
+ for(let i=0;i<n;i++){const s=g+i*(CUT+g);out.push(poly([at(s),at(s+CUT/2),at(s+CUT)],false))}}return out};
+const heart=(cx,cy,w,h)=>tf([['M',.5,1],['C',.36,.86,0,.64,0,.31],['C',0,.1,.14,0,.27,0],['C',.38,0,.46,.07,.5,.17],['C',.54,.07,.62,0,.73,0],['C',.86,0,1,.1,1,.31],['C',1,.64,.64,.86,.5,1],['Z']],(x,y)=>[cx+(x-.5)*w,cy+(y-.5)*h]);
+const star=(cx,cy,r)=>poly([...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;return [cx+q*Math.cos(a),cy+q*Math.sin(a)]}));
+
+/* ---------- Texte vectorisé, lettres soudées ---------- */
+const FN={fredoka:'Ronde',pacifico:'Manuscrite',dancing:'Cursive fine',playfair:'Classique',montserrat:'Moderne',pochoir:'Pochoir'},fonts={},tc={};
+const load=()=>{for(const id in window.FONTS64){const b=atob(window.FONTS64[id]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);fonts[id]=opentype.parse(u.buffer)}paper.setup(new paper.Size(10,10))};
+const glyphs=(t,f)=>{const k=f+'|'+t;if(tc[k])return tc[k];const ft=fonts[f];
+ t=t.replace(/[œŒæÆ]/g,c=>ft.charToGlyphIndex(c)?c:{œ:'oe',Œ:'OE',æ:'ae',Æ:'AE'}[c]);t=[...t].filter(c=>c===' '||ft.charToGlyphIndex(c)).join('');
+ let d='';let pth;try{pth=ft.getPath(t,0,0,100)}catch(e){pth=ft.getPath(t,0,0,100,{features:{liga:false,rlig:false}})}
+ d=pth.toPathData(3);if(!d)return tc[k]=[];
+ const cp=new paper.CompoundPath({pathData:d,insert:false,fillRule:'nonzero'}),un=cp.unite(undefined,{insert:false});
+ const out=[];for(const p of (un.children||[un])){if(!p.segments?.length||Math.abs(p.area)<.5)continue;out.push(['M',p.firstSegment.point.x,p.firstSegment.point.y]);
+  for(const c of p.curves){const a=c.point1,b=c.point2;if(c.isStraight())out.push(['L',b.x,b.y]);else out.push(['C',a.x+c.handle1.x,a.y+c.handle1.y,b.x+c.handle2.x,b.y+c.handle2.y,b.x,b.y])}out.push(['Z'])}
+ return tc[k]=out};
+const textBlock=(lines,f)=>{const ps=[];let y=0;lines.forEach((l,i)=>{const s=i?.62:1,g=glyphs(l,f);if(!g.length)return;const b=bounds([g]);if(i)y+=82;ps.push(tf(g,(px,py)=>[(px-b.x-b.w/2)*s,py*s+y]))});if(!ps.length)return null;const b=bounds(ps);return {ps,b}};
+const fitOf=(t,w,h)=>Math.min(w/t.b.w,h/t.b.h);
+const place=(t,k,cx,cy)=>t.ps.map(p=>tf(p,(x,y)=>[cx+(x-t.b.x-t.b.w/2)*k,cy+(y-t.b.y-t.b.h/2)*k]));
+
+/* ---------- Boîtes ---------- */
+const M={
+tray:{n:'Boîte à couvercle',ic:'M6 20h34v16H6zM3 11h40v9H3z',f:{a:'Longueur',b:'Largeur',c:'Hauteur',d:'Hauteur du couvercle',e:'Jeu du couvercle'},r:{a:[2,50],b:[2,50],c:[1.2,15],d:[1.2,15],e:[0,.5]},
+ pre:{'Bijou':{a:6,b:6,c:3,d:1.5,e:.1},'Biscuits':{a:12,b:8,c:4,d:2,e:.1},'Dragées':{a:4,b:4,c:4,d:1.5,e:.1}},
+ asm:['Pliez tous les traits vers l’arrière.','Collez les pattes d’angle à l’intérieur des côtés voisins.','Recommencez pour le couvercle. S’il serre, ajoutez 0,1 cm de jeu (carton épais ou cuir).'],
+ go:d=>[tray(d.a,d.b,d.c,'Fond',0),tray(d.a+d.e,d.b+d.e,d.d,'Couvercle',1)]},
+tuck:{n:'Boîte à rabats',ic:'M12 13h22v24H12zM12 13l5-9h22l-5 9M34 13l6-7v23l-6 8',f:{a:'Largeur',b:'Profondeur',c:'Hauteur'},r:{a:[2,30],b:[1.5,20],c:[2,40]},
+ pre:{'Savon':{a:7,b:3,c:9},'Bougie':{a:6,b:6,c:7},'Petit cadeau':{a:4,b:4,c:6}},
+ asm:['Pliez tous les traits vers l’arrière.','Collez la languette étroite sous le bord du dernier panneau.','Repliez les petits rabats, puis rentrez les grands dans la boîte.'],go:d=>[tuck(d.a,d.b,d.c)]},
+pillow:{n:'Boîte coussin',ic:'M4 9q8 11 0 23h38q-8-12 0-23zM4 9q19 9 38 0',f:{a:'Longueur',b:'Largeur',c:'Épaisseur'},r:{a:[4,40],b:[3,28],c:[1,12]},
+ pre:{'Bijou':{a:9,b:6,c:2},'Carte cadeau':{a:12,b:8,c:2.5},'Écharpe':{a:18,b:11,c:5}},
+ asm:['Marquez bien les arcs avant de plier, avec un plioir.','Collez la languette droite à l’intérieur du bord opposé.','Rentrez les arcs l’un sur l’autre à chaque bout.'],go:d=>[pillow(d.a,d.b,d.c)]},
+env:{n:'Enveloppe',ic:'M4 9h38v26H4zM4 9l19 15L42 9',f:{a:'Largeur de la carte',b:'Hauteur de la carte'},r:{a:[4,28],b:[3,28]},
+ pre:{'Carte A6':{a:14.8,b:10.5},'Carte carrée':{a:12,b:12},'Mini-mot':{a:8.5,b:5.5}},
+ asm:['Pliez d’abord les deux côtés.','Repliez le bas et collez-le sur les côtés.','Glissez la carte, puis fermez le rabat arrondi. L’enveloppe a 0,4 cm de marge.'],go:d=>[envel(d.a,d.b)]}};
+function tray(L,W,H,name,face){const t=Math.min(15,Math.max(7,H*.8)),b=Math.min(3,H*.18),x=H,X=H+L,y=H,Y=H+W,Xe=2*H+L,Ye=2*H+W;
+ return {name,face:face?{x,y,w:L,h:W}:null,lab:[x+L/2,y+W/2],cut:[poly([[x,0],[X,0],[X+t,b],[X+t,H-b],[X,y],[Xe,y],[Xe,Y],[X,Y],[X+t,Y+b],[X+t,Ye-b],[X,Ye],[x,Ye],[x-t,Ye-b],[x-t,Y+b],[x,Y],[0,Y],[0,y],[x,y],[x-t,H-b],[x-t,b]])],
+ fold:[[[x,y],[X,y]],[[x,Y],[X,Y]],[[x,0],[x,Ye]],[[X,0],[X,Ye]]].map(p=>poly(p,false))}}
+function tuck(L,W,H){const g=Math.min(12,W*.8),T=Math.min(15,W*.6),D=Math.min(W*.75,L*.48),q=Math.min(8,T*.7),a=g,b=g+L,c=b+W,d=c+L,e=d+W,y=W+T,Y=y+H,n=L>35?8:0;
+ const top=[['M',0,y+4],['L',a,y],['L',a,T],['L',a+1,T],['L',a+1,q],['C',a+1,q*.4,a+1+q*.4,0,a+1+q,0],['L',b-1-q,0],['C',b-1-q*.4,0,b-1,q*.4,b-1,q],['L',b-1,T],['L',b,T],['L',b,y],['L',b+2,y-D],['L',c-4,y-D],['L',c-1,y-D*.45],['L',c,y]];
+ const bot=[['L',c,Y],['L',c-1,Y+D*.45],['L',c-4,Y+D],['L',b+2,Y+D],['L',b,Y],['L',b,Y+W],['L',b-1,Y+W],['L',b-1,Y+y-q],['C',b-1,Y+y-q*.4,b-1-q*.4,Y+y,b-1-q,Y+y],['L',a+1+q,Y+y],['C',a+1+q*.4,Y+y,a+1,Y+y-q*.4,a+1,Y+y-q],['L',a+1,Y+W],['L',a,Y+W],['L',a,Y],['L',0,Y-4],['Z']];
+ const m=(c+d)/2,nT=n?[['L',m-n,y],['C',m-n,y+n*1.1,m+n,y+n*1.1,m+n,y]]:[],nB=n?[['L',m+n,Y],['C',m+n,Y-n*1.1,m-n,Y-n*1.1,m-n,Y]]:[];
+ return {name:'Boîte',face:{x:c,y:y+n,w:L,h:H-2*n},lab:[m,(y+Y)/2],cut:[[...top,...nT,['L',d,y],['L',d+1,y-D*.45],['L',d+4,y-D],['L',e-2,y-D],['L',e,y],['L',e,Y],['L',e-2,Y+D],['L',d+4,Y+D],['L',d+1,Y+D*.45],['L',d,Y],...nB,...bot]],
+ fold:[[[a,y],[a,Y]],[[b,y],[b,Y]],[[c,y],[c,Y]],[[d,y],[d,Y]],[[a,y],[c,y]],[[a,Y],[c,Y]],[[d,y],[e,y]],[[d,Y],[e,Y]],[[a+1,T],[b-1,T]],[[a+1,Y+W],[b-1,Y+W]]].map(p=>poly(p,false))}}
+function pillow(L,W,H){const s=Math.min(H/2,W*.35),g=12,k=s*4/3,x=s,X=s+L,r=(y0,y1,sg)=>['C',X+sg*k,y0+(y1-y0)*.25,X+sg*k,y0+(y1-y0)*.75,X,y1],l=(y0,y1,sg)=>['C',x-sg*k,y0+(y1-y0)*.25,x-sg*k,y0+(y1-y0)*.75,x,y1];
+ return {name:'Boîte coussin',face:{x:x+s,y:0,w:L-2*s,h:W},lab:[x+L/2,W/2],cut:[[['M',x,0],['L',X,0],r(0,W,1),r(W,2*W,1),['L',X-4,2*W+g],['L',x+4,2*W+g],['L',x,2*W],l(2*W,W,1),l(W,0,1),['Z']]],
+ fold:[poly([[x,W],[X,W]],false),poly([[x,2*W],[X,2*W]],false),[['M',X,0],r(0,W,-1)],[['M',X,W],r(W,2*W,-1)],[['M',x,0],l(0,W,-1)],[['M',x,W],l(W,2*W,-1)]]}}
+function envel(cw,ch){const w=cw+4,h=ch+4,s=Math.min(18,w*.25),f=h*.5,b=h*.62,x=s,X=s+w,y=f,Y=f+h;
+ return {name:'Enveloppe',face:{x,y,w,h},lab:[x+w/2,y+h/2],cut:[[['M',x,y],['C',x+w*.12,y-f*.55,x+w*.3,0,x+w/2,0],['C',X-w*.3,0,X-w*.12,y-f*.55,X,y],['L',X+s,y+8],['L',X+s,Y-8],['L',X,Y],['L',X-8,Y+b],['L',x+8,Y+b],['L',x,Y],['L',0,Y-8],['L',0,y+8],['Z']]],
+ fold:[[[x,y],[X,y]],[[x,Y],[X,Y]],[[x,y],[x,Y]],[[X,y],[X,Y]]].map(p=>poly(p,false))}}
+const boxParts=(d,S)=>{const mm=Object.fromEntries(Object.entries(d).map(([k,v])=>[k,v*10])),ps=M[S.model].go(mm);
+ for(const p of ps){p.pen=[];const f=p.face;if(!f||S.deco==='none')continue;const cx=f.x+f.w/2,cy=f.y+f.h/2,r=Math.min(f.w,f.h)*.28;
+  if(S.deco==='heart')p.cut.push(heart(cx,cy,r*2,r*1.85));else if(S.deco==='star')p.cut.push(star(cx,cy,r*1.15));else if(S.deco==='circle')p.cut.push(ell(cx,cy,r));
+  else{const t=textBlock(S.boxtxt.split(/\s\/\s/).slice(0,2),S.boxfont);if(t)p[S.deco].push(...place(t,fitOf(t,f.w*.8,f.h*.5),cx,cy))}p.lab=null}
+ return ps};
+
+/* ---------- Étiquettes ---------- */
+const SH={
+rect:(w,h)=>poly([[0,0],[w,0],[w,h],[0,h]]),
+round:(w,h)=>{const r=Math.min(w,h)*.18,c=r*(1-K);return [['M',r,0],['L',w-r,0],['C',w-c,0,w,c,w,r],['L',w,h-r],['C',w,h-c,w-c,h,w-r,h],['L',r,h],['C',c,h,0,h-c,0,h-r],['L',0,r],['C',0,c,c,0,r,0],['Z']]},
+tag:(w,h)=>{const q=Math.min(h*.3,w*.2);return poly([[q,0],[w,0],[w,h],[q,h],[0,h-q],[0,q]])},
+oval:(w,h)=>ell(w/2,h/2,w/2,h/2),circle:(w,h)=>ell(w/2,h/2,Math.min(w,h)/2),
+banner:(w,h)=>poly([[0,0],[w,0],[w-h*.35,h/2],[w,h],[0,h]]),heart:(w,h)=>heart(w/2,h/2,w,h),
+scallop:(w,h)=>{const k=.07*Math.min(w,h),rx=w/2-k,ry=h/2-k,n=Math.max(12,Math.round(Math.PI*(rx+ry)/11)),P=i=>{const a=2*Math.PI*i/n;return [Math.cos(a),Math.sin(a)]},o=[];
+ for(let i=0;i<n;i++){const [a,b]=P(i),[c,d]=P(i+1),e=k*1.33;if(!i)o.push(['M',w/2+a*rx,h/2+b*ry]);o.push(['C',w/2+a*(rx+e),h/2+b*(ry+e),w/2+c*(rx+e),h/2+d*(ry+e),w/2+c*rx,h/2+d*ry])}return [...o,['Z']]}};
+const BX={rect:[.88,.72],round:[.86,.7],tag:[.72,.7,.04],oval:[.74,.54],circle:[.76,.46],scallop:[.68,.48],banner:[.7,.68,-.07],heart:[.64,.36,0,-.08]};
+const parse=t=>{const out=[];for(let l of t.split('\n')){l=l.trim();if(!l)continue;let n=1;const m=l.match(/^(.*\S)\s+x\s?(\d{1,3})$/i);if(m){l=m[1];n=+m[2]}const lines=l.split(/\s\/\s/).map(s=>s.trim()).filter(Boolean).slice(0,2);for(let i=0;i<n&&out.length<200;i++)out.push(lines)}return out};
+const labParts=S=>{const list=parse(S.list),only=S.mode==='only';let w=S.lw*10,h=S.lh*10;if(S.shape==='circle'&&!only)w=h=Math.min(w,h);
+ const [fw,fh,sx=0,sy=0]=BX[S.shape];let x0,x1,y0,y1;
+ if(only)[x0,x1,y0,y1]=[0,w,0,h];else{x0=w*(.5+sx-fw/2);x1=w*(.5+sx+fw/2);y0=h*(.5+sy-fh/2);y1=h*(.5+sy+fh/2)}
+ const holes=[],inset=S.shape==='scallop'?.1*Math.min(w,h)+4:5;
+ if(!only){const top=S.shape==='heart'?h*.17+5:inset;
+  if(S.hole==='top'){holes.push(ell(w/2,top,2));y0=Math.max(y0,top+3.5)}
+  if(S.hole==='left'||S.hole==='both'){const hy=S.shape==='heart'?h*.32:h/2;holes.push(ell(inset+1,hy,2));x0=Math.max(x0,inset+4.5)}
+  if(S.hole==='both'){const q=S.shape==='banner'?w-h*.35-6:w-inset-1;holes.push(ell(q,S.shape==='heart'?h*.32:h/2,2));x1=Math.min(x1,q-3.5)}
+  if(S.hole==='sew'){const m=S.shape==='scallop'?inset:3.5,line=flat(tf(SH[S.shape](w,h),(x,y)=>[w/2+(x-w/2)*(w-2*m)/w,h/2+(y-h/2)*(h-2*m)/h]))[0],a=line[0];line.push(a);let len=0;const cum=[0];for(let i=1;i<line.length;i++)cum.push(len+=Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));
+   const pts=[],n=Math.max(8,Math.round(len/5));for(let i=0,j=1;i<n;i++){const s=len*(i+.5)/n;while(cum[j]<s)j++;const t=(s-cum[j-1])/(cum[j]-cum[j-1]);const hx=line[j-1][0]+(line[j][0]-line[j-1][0])*t,hy=line[j-1][1]+(line[j][1]-line[j-1][1])*t;if(!pts.some(q=>Math.hypot(q[0]-hx,q[1]-hy)<3)){pts.push([hx,hy]);holes.push(ell(hx,hy,.75))}}
+   x0=Math.max(x0,m+4);x1=Math.min(x1,w-m-4);y0=Math.max(y0,m+2.5);y1=Math.min(y1,h-m-2.5)}}
+ const bw=Math.max(2,x1-x0),bh=Math.max(2,y1-y0),cx=(x0+x1)/2,cy=(y0+y1)/2,tb=list.map(l=>textBlock(l,S.font));
+ const ks=tb.map(t=>t?fitOf(t,bw,bh):1e9),kmin=Math.min(...ks);
+ return list.map((l,i)=>{const t=tb[i],p={name:l[0],cut:[],pen:[],fold:[],ink:[]},tx=t?place(t,S.same?kmin:ks[i],cx,cy):[];
+  if(only){p.cut=tx;return tx.length?p:null}
+  p.cut=[SH[S.shape](w,h),...holes];if(S.mode==='cut')p.cut.push(...tx);else p[S.mode==='print'?'ink':'pen'].push(...tx);
+  if(S.frame){const m=S.hole==='sew'?1.6:2;const fr=tf(SH[S.shape](w,h),(x,y)=>[w/2+(x-w/2)*(w-2*m)/w,h/2+(y-h/2)*(h-2*m)/h]);
+   if(S.mode==='print'){const m2=m+.7;p.ink.push(fr,tf(SH[S.shape](w,h),(x,y)=>[w/2+(x-w/2)*(w-2*m2)/w,h/2+(y-h/2)*(h-2*m2)/h]))}else p.pen.push(fr)}
+  return p}).filter(Boolean)};
+
+/* ---------- Mise en planche ---------- */
+const norm=(p,rot)=>{const b=bounds(p.cut),f=rot?(x,y)=>[b.y+b.h-y,x-b.x]:(x,y)=>[x-b.x,y-b.y],q={...p,w:rot?b.h:b.w,h:rot?b.w:b.h};for(const k of ['cut','pen','fold','ink'])q[k]=(p[k]||[]).map(s=>tf(s,f));if(p.lab)q.lab=f(...p.lab);return q};
+const pack=(ps,W,H,g)=>{const sh=[];for(const p of ps){if(p.w>W+.01||p.h>H+.01)return null;let done=false;for(const s of sh){for(const r of s.rows)if(r.x+p.w<=W+.01&&p.h<=r.h+.01){s.items.push([p,r.x,r.y]);r.x+=p.w+g;done=true;break}if(done)break;if(s.y+p.h<=H+.01){s.items.push([p,0,s.y]);s.rows.push({x:p.w+g,y:s.y,h:p.h});s.y+=p.h+g;done=true;break}}
+ if(!done)sh.push({items:[[p,0,0]],rows:[{x:p.w+g,y:0,h:p.h}],y:p.h+g})}return sh};
+const layout=(ps,W,H,g)=>{const n=ps.length,opts=n<4?[...Array(2**n)].map((_,m)=>ps.map((_,i)=>!!(m>>i&1))):[ps.map(()=>false),ps.map(()=>true)];let best=null;for(const o of opts){const s=pack(ps.map((p,i)=>norm(p,o[i])),W,H,g);if(s&&(!best||s.length<best.length))best=s}
+ return best&&best.map(s=>{const o={cut:[],pen:[],fold:[],ink:[],labs:[],n:s.items.length};for(const [p,x,y] of s.items){for(const k of ['cut','pen','fold','ink'])o[k].push(...p[k].map(c=>tf(c,(a,b)=>[a+x,b+y])));if(p.lab)o.labs.push([p.name,p.lab[0]+x,p.lab[1]+y])}o.b=bounds(o.cut);return o})};
+
+/* ---------- État ---------- */
+const DEF={tab:'box',model:'tray',dims:Object.fromEntries(Object.entries(M).map(([k,m])=>[k,{...Object.values(m.pre)[0]}])),deco:'heart',boxtxt:'Pour toi',boxfont:'pacifico',list:'Farine\nSucre\nRiz\nPâtes\nThé vert\nCafé\nÉpices\nLevure',mode:'pen',shape:'round',lw:6,lh:3,font:'pacifico',hole:'none',c1:'#fff3d6',c2:'#14282a',same:true,frame:false,mach:'maker',sheet:'a4',cw:15,ch:20,fold:'score'};
+const LP={'Pots de cuisine':{list:DEF.list,mode:'pen',shape:'round',lw:6,lh:3,font:'pacifico',hole:'none',frame:true},
+'Marque-places':{list:'Léa / Table 1\nHugo / Table 1\nInès / Table 2\nPaul / Table 2',mode:'pen',shape:'oval',lw:8,lh:5,font:'dancing',hole:'none',frame:true},
+'Cadeaux':{list:'Joyeux Noël x4\nBon anniversaire x4',mode:'pen',shape:'tag',lw:8,lh:4,font:'pacifico',hole:'left',frame:false},
+'Cuir à coudre':{list:'Fait main x6',mode:'cut',shape:'round',lw:6,lh:3,font:'pochoir',hole:'sew',frame:false},
+'Prénoms pour t-shirt':{list:'Camille\nJules',mode:'only',shape:'round',lw:18,lh:7,font:'pacifico',hole:'none',frame:false},
+'Autocollants':{list:'Merci x12',mode:'print',shape:'scallop',lw:5,lh:5,font:'fredoka',hole:'none',frame:false}};
+const SHEETS={maker:{a4:['A4',210,297],m30:['Tapis 30 × 30 cm',297,297],m60:['Tapis 30 × 60 cm',297,597],cust:['Chute, autre format']},joy:{a4:['A4 ou tapis 21 × 30 cm',208,297],cust:['Chute, autre format']}};
+let S,sheets=[],page=0,hist=[],ready=false,last='';
+const clone=o=>JSON.parse(JSON.stringify(o));
+const merge=o=>{const s=clone(DEF);if(o&&typeof o==='object')for(const k in s)if(k==='dims'){for(const m in s.dims)for(const f in s.dims[m])if(isFinite(o.dims?.[m]?.[f]))s.dims[m][f]=+o.dims[m][f]}else if(typeof o[k]===typeof s[k])s[k]=o[k];
+ if(!M[s.model])s.model='tray';for(const [k,d] of [['font','pacifico'],['boxfont','pacifico']])if(!FN[s[k]])s[k]=d;if(!SH[s.shape])s.shape='round';if(!SHEETS[s.mach])s.mach='maker';return s};
+const area=()=>{const L=S.mach==='joy'?[208,297]:[297,597];if(S.sheet==='cust')return [Math.min(S.cw*10,L[0]),Math.min(S.ch*10,L[1])];const q=SHEETS[S.mach][S.sheet];return [q[1],q[2]]};
+const build=()=>{const [W,H]=area();return S.tab==='box'?layout(boxParts(S.dims[S.model],S),W,H,4):layout(labParts(S),W,H,3)};
+
+/* ---------- Interface ---------- */
+$('models').innerHTML=Object.entries(M).map(([k,m])=>`<button type="button" id="m-${k}" data-m="${k}"><svg viewBox="0 0 46 40" aria-hidden="true"><path d="${m.ic}"/></svg>${m.n}</button>`).join('');
+$('labpre').innerHTML=Object.keys(LP).map((k,i)=>`<button type="button" id="lp-${i}" data-p="${k}">${k}</button>`).join('');
+document.querySelectorAll('.fonts').forEach(s=>s.innerHTML=Object.entries(FN).map(([k,n])=>`<option value="${k}">${n}</option>`).join(''));
+let shown='';
+const sync=()=>{const box=S.tab==='box',m=M[S.model];
+ $('tab-box').setAttribute('aria-pressed',box);$('tab-lab').setAttribute('aria-pressed',!box);$('p-box').hidden=!box;$('p-lab').hidden=box;$('mount').hidden=!box;
+ document.querySelectorAll('#models button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.model));
+ if(shown!==S.model){shown=S.model;$('dims').innerHTML=Object.entries(m.f).map(([k,n])=>`<label>${n} (cm)<input id="dim-${k}" data-d="${k}" data-n="${m.r[k]}" inputmode="decimal"></label>`).join('');$('boxpre').innerHTML=Object.keys(m.pre).map((k,i)=>`<button type="button" id="bp-${i}" data-b="${k}">${k}</button>`).join('')}
+ const sk=S.mach+'';if($('sheet').dataset.m!==sk){$('sheet').dataset.m=sk;$('sheet').innerHTML=Object.entries(SHEETS[S.mach]).map(([k,q])=>`<option value="${k}">${q[0]}</option>`).join('')}
+ if(!SHEETS[S.mach][S.sheet])S.sheet='a4';if(S.mach==='joy')S.fold='dash';
+ document.querySelectorAll('[data-k],[data-d]').forEach(e=>{const v=e.dataset.k?S[e.dataset.k]:S.dims[S.model][e.dataset.d];if(e.type==='checkbox')e.checked=v;else if(e!==document.activeElement||e.tagName==='SELECT')e.value=typeof v==='number'?String(v).replace('.',','):v;if(e!==document.activeElement)e.classList.remove('bad')});
+ const t=S.deco==='pen'||S.deco==='cut',only=S.mode==='only',pr=S.mode==='print';
+ $('l-boxtxt').hidden=$('l-boxfont').hidden=!t;for(const i of ['l-shape','l-hole','l-frame'])$(i).hidden=only;$('l-c1').hidden=$('l-c2').hidden=!pr;$('lw-t').textContent=only?'Largeur maximale (cm)':'Largeur (cm)';
+ document.querySelectorAll('.cust').forEach(e=>e.hidden=S.sheet!=='cust');$('l-fold').hidden=!box||S.mach==='joy';$('undo').disabled=!hist.length;
+ $('foldhint').hidden=!box;$('foldhint').textContent=S.mach==='joy'?'La Joy Xtra n’a pas d’outil de rainage : les plis sont des pointillés découpés à la lame.':S.fold==='score'?'À marquer avec le stylet ou la roue de rainage de la Maker 4.':'Pointillés découpés à la lame, si vous n’avez pas l’outil de rainage.'};
+const draw=()=>{const [W,H]=area(),svg=$('mat'),s=sheets[page],near=svg.clientWidth<520&&s,vw=near?Math.min(W,s.b.w+20):W,vh=near?Math.min(H,s.b.h+20):H,pad=near?6:Math.max(vw,vh)*.02,pr=S.tab==='lab'&&S.mode==='print',sw=Math.max(vw/svg.clientWidth||.4,vh/svg.clientHeight||.4);
+ svg.setAttribute('viewBox',`${-pad} ${-pad} ${vw+2*pad} ${vh+2*pad}`);let g='';for(let x=0;x<=W;x+=10)g+=`M${x} 0V${H}`;for(let y=0;y<=H;y+=10)g+=`M0 ${y}H${W}`;
+ let o=`<rect width="${W}" height="${H}" rx="3" fill="#fff" fill-opacity=".1"/><path d="${g}" stroke="#fff" stroke-opacity=".28" stroke-width="${sw*.6}" fill="none"/>`;
+ if(s){const f=S.tab==='box'?(S.fold==='dash'?s.fold.flatMap(dash):s.fold):[];
+  o+=`<path d="${dstr(s.cut)}" fill="${pr?esc(S.c1):'#fff8ea'}" fill-rule="evenodd" stroke="#10211f" stroke-width="${sw*1.2}" stroke-linejoin="round"/><path d="${dstr(f)}" fill="none" stroke="#d83a22" stroke-width="${sw*1.8}"/><path d="${dstr(s.pen)}" fill="none" stroke="#1d57c9" stroke-width="${sw*1.3}"/><path d="${dstr(s.ink)}" fill="${esc(S.c2)}" fill-rule="evenodd"/>`;
+  for(const [n,x,y] of s.labs)o+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-family="Fredoka,sans-serif" font-size="${sw*15}" fill="#53686a">${esc(n)}</text>`}
+ svg.innerHTML=o};
+const steps=s=>{const box=S.tab==='box',joy=S.mach==='joy',pr=!box&&S.mode==='print',only=!box&&S.mode==='only',dashy=S.fold==='dash',o=['Choisissez votre machine en haut de Design Space, puis importez le fichier SVG.','Comparez la largeur affichée avec celle ci-dessus. Si elle diffère, cadenas fermé, tapez la bonne largeur.'];
+ if(box)o.push(dashy?'Laissez le noir et le rouge en « Coupe de base » : le rouge est déjà en pointillés.':'Noir : « Coupe de base ». Rouge : changez l’opération en rainage (affiché aussi « Score » ou « Rainer »).');
+ if(s?.pen.length)o.push('Bleu : changez l’opération en « Stylo ». La machine trace le contour des lettres.');
+ if(pr)o.push('Sélectionnez tout, puis « Aplatir » : le motif passe en impression puis découpe. Cette zone est plus petite que le tapis ; réduisez le format ici si Design Space affiche une alerte.');
+ else if(box||s?.pen.length)o.push('Sélectionnez tout, puis « Attacher », sinon les éléments se dispersent sur le tapis.');
+ if(only)o.push('Flex sur textile : activez « Miroir » avant de lancer la découpe. Pas de miroir pour du vinyle.');
+ o.push('Lancez avec « Créer ». Faites un premier essai dans une chute.');return o};
+const render=()=>{if(!ready)return;let r=null,err='',big=false;try{r=build()}catch(e){console.error(e);err='Ce réglage ne peut pas être calculé. Changez une dimension.'}
+ const w=$('warn');w.hidden=true;w.textContent='';
+ if(r&&!r.length)err='Écrivez au moins une étiquette.';
+ if(!r&&!err){big=true;err=S.tab==='box'?'Une pièce dépasse le format choisi.':'L’étiquette dépasse le format choisi.'}
+ sheets=r||[];page=Math.min(page,Math.max(0,sheets.length-1));
+ if(err){w.hidden=false;w.append(err);if(big&&S.tab==='box'){const b=document.createElement('button');b.type='button';b.id='fit';b.textContent='Réduire pour que ça rentre';b.style.display='block';b.onclick=shrink;w.append(b)}}
+ else{const bad=(S.tab==='box'&&S.deco==='cut'&&S.boxfont!=='pochoir')||(S.tab==='lab'&&S.mode==='cut'&&S.font!=='pochoir');if(bad){w.hidden=false;w.textContent='Le centre des lettres a, e, o va tomber. La police Pochoir l’évite.'}}
+ const s=sheets[page];$('bar').hidden=!s;$('dl').disabled=!s;$('nav').hidden=sheets.length<2;
+ if(s){const z=`${cm(s.b.w)} × ${cm(s.b.h)} cm`,n=sheets.reduce((a,q)=>a+q.n,0);$('size').textContent=S.tab==='box'?z:`${n} étiquette${n>1?'s':''}, planche de ${z}`;$('pg').textContent=`${page+1} / ${sheets.length}`;$('prev').disabled=!page;$('next').disabled=page===sheets.length-1;$('dl').textContent=sheets.length>1?`Télécharger la planche ${page+1}`:'Télécharger le SVG';$('check').textContent=`Largeur à vérifier : ${cm(s.b.w)} cm`}else $('check').textContent='';
+ $('steps').innerHTML=steps(s).map(x=>`<li>${x}</li>`).join('');$('asm').innerHTML=M[S.model].asm.map(x=>`<li>${x}</li>`).join('');draw()};
+const shrink=()=>{push();const d=S.dims[S.model],m=M[S.model],o={...d},[W,H]=area();let lo=0,hi=1;const at=k=>Object.fromEntries(Object.entries(o).map(([f,v])=>[f,f==='e'?v:Math.max(m.r[f][0],Math.floor(v*k*10+1e-6)/10)]));for(let i=0;i<14;i++){const k=(lo+hi)/2;layout(boxParts(at(k),S),W,H,4)?lo=k:hi=k}S.dims[S.model]=at(lo);update()};
+let tm;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const push=()=>{const j=JSON.stringify(S);if(hist[hist.length-1]!==j)hist.push(j);if(hist.length>60)hist.shift()};
+const update=()=>{$('msg').textContent='';sync();save();clearTimeout(tm);tm=setTimeout(render,60)};
+document.querySelector('.panel').addEventListener('input',e=>{const t=e.target,k=t.dataset.k,d=t.dataset.d;if(!k&&!d)return;let v=t.type==='checkbox'?t.checked:t.value;
+ if(t.dataset.n){const [a,b]=t.dataset.n.split(',').map(Number);v=num(v);const ok=v>=a&&v<=b;t.classList.toggle('bad',!ok);t.title=ok?'':`Entre ${a} et ${b} cm`;if(!ok){$('msg').textContent=`Entrez une valeur entre ${String(a).replace('.',',')} et ${String(b).replace('.',',')} cm.`;return}}
+ if(last!==t.id||t.tagName==='SELECT'){push();last=t.id}
+ if(d)S.dims[S.model][d]=v;else S[k]=v;if(k==='mach'){S.fold=v==='joy'?'dash':'score'}if(k==='mode'&&v==='cut')S.font='pochoir';if(k==='deco'&&v==='cut')S.boxfont='pochoir';if(k==='shape'&&v==='tag'&&S.hole==='none')S.hole='left';page=0;update()});
+document.querySelector('.panel').addEventListener('focusout',()=>{last='';setTimeout(sync)});
+document.querySelector('.app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(b.id==='tab-box'||b.id==='tab-lab')S.tab=b.id.slice(4);else if(D.m){push();S.model=D.m}else if(D.b){push();S.dims[S.model]={...M[S.model].pre[D.b]}}else if(D.p){push();Object.assign(S,LP[D.p],{same:true})}
+ else if(b.id==='undo'){if(hist.length)S=merge(JSON.parse(hist.pop()))}else if(b.id==='reset'){push();const t=S.tab;S=clone(DEF);S.tab=t}
+ else if(b.id==='prev'||b.id==='next'){page+=b.id==='next'?1:-1;$('msg').textContent='';render();return}else return;page=0;update()});
+const svgOut=s=>{const k=72/25.4,b=s.b,W=b.w*k,H=b.h*k,d=p=>dstr(p,k,b.x,b.y),pr=S.tab==='lab'&&S.mode==='print',f=S.tab==='box'?(S.fold==='dash'?s.fold.flatMap(dash):s.fold):[];
+ return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${(b.w/25.4).toFixed(4)}in" height="${(b.h/25.4).toFixed(4)}in" viewBox="0 0 ${W.toFixed(3)} ${H.toFixed(3)}">\n<path id="coupe" d="${d(s.cut)}" fill="${pr?esc(S.c1):'#000000'}" fill-rule="evenodd"/>\n${f.length?`<path id="plis" d="${d(f)}" fill="none" stroke="#e02020" stroke-width="0.7"/>\n`:''}${s.pen.length?`<path id="stylo" d="${d(s.pen)}" fill="none" stroke="#1d57c9" stroke-width="0.7"/>\n`:''}${s.ink.length?`<path id="impression" d="${d(s.ink)}" fill="${esc(S.c2)}" fill-rule="evenodd"/>\n`:''}</svg>\n`};
+const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+$('dl').onclick=async()=>{const s=sheets[page];if(!s)return;const base=S.tab==='box'?{tray:'boite-couvercle',tuck:'boite-rabats',pillow:'boite-coussin',env:'enveloppe'}[S.model]:'etiquettes',name=`${base}${sheets.length>1?'-planche'+(page+1):''}-${S.mach==='joy'?'joyxtra':'maker4'}.svg`,data=svgOut(s);
+ const file=new File([data],name,{type:'image/svg+xml'}),ok=`${name} : largeur attendue ${cm(s.b.w)} cm.`;
+ if(ios&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});$('msg').textContent=ok;return}catch(e){if(e.name==='AbortError'){$('msg').textContent='Enregistrement annulé.';return}}}
+ const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);$('msg').textContent=ok};
+if(ios)document.querySelector('#steps').insertAdjacentHTML('beforebegin','<p class="hint" style="margin-bottom:10px">Sur iPad et iPhone, touchez « Télécharger », puis « Enregistrer dans Fichiers ». Dans Design Space, importez le SVG depuis Fichiers.</p>');
+if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{});
+const ro=new ResizeObserver(()=>ready&&draw());ro.observe($('mat'));
+const start=d=>{let o=d&&d.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=merge(o);page=(d&&d.page)|0;sync();setTimeout(()=>{try{load();ready=true;render()}catch(e){console.error(e);$('size').textContent='Les outils de tracé n’ont pas pu se charger. Rechargez la page.'}},20)};
+start();
+}
+</script>
+</body>
+</html>
