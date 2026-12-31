@@ -43,6 +43,7 @@ header{padding:18px 16px 14px;display:grid;gap:14px}
 .nav button:disabled{opacity:.35}
 .dl{border:0;border-radius:14px;background:var(--btn);color:#fff;min-height:48px;padding:0 18px;font-size:17px}
 .dl:disabled{opacity:.5}
+#png:not([hidden]),#png:not([hidden])+.dl{flex:1 1 130px;padding:0 10px}
 #warn{background:#fff;color:#8c1d0c;border-radius:12px;padding:8px 12px;font-size:15px}
 #warn button{border:0;background:#8c1d0c;color:#fff;border-radius:10px;min-height:44px;padding:0 14px;margin-top:6px}
 @media(min-width:760px){
@@ -62,7 +63,7 @@ header{padding:26px 26px 14px}.panel{grid-row:2}
 <div id="warn" role="alert" hidden></div>
 <div class="bar" id="bar"><p id="size" aria-live="polite">Préparation des polices…</p>
 <div class="nav" id="nav" hidden><button id="prev" type="button" aria-label="Planche précédente">‹</button><span id="pg"></span><button id="next" type="button" aria-label="Planche suivante">›</button></div>
-<button class="dl" id="dl" type="button" disabled>Télécharger le SVG</button></div>
+<button class="dl" id="png" type="button" hidden>Télécharger le PNG</button><button class="dl" id="dl" type="button" disabled>Télécharger le SVG</button></div>
 <p id="msg" role="status" style="font-size:15px"></p>
 </div>
 </section>
@@ -131,11 +132,17 @@ ol{margin:0;padding-left:22px;display:grid;gap:8px}
 <label><span>Hauteur (cm)</span><input id="lh" data-k="lh" data-n="0.8,60" inputmode="decimal"></label>
 <label>Police<select id="font" data-k="font" class="fonts"></select></label>
 <label id="l-hole">Trous<select id="hole" data-k="hole"><option value="none">Aucun</option><option value="top">En haut, pour un ruban</option><option value="left">À gauche</option><option value="both">Des deux côtés</option><option value="sew">Tout autour, à coudre</option></select></label>
-<label id="l-c1">Fond imprimé<input type="color" id="c1" data-k="c1"></label>
-<label id="l-c2">Texte imprimé<input type="color" id="c2" data-k="c2"></label>
 </div>
 <label class="chk"><input type="checkbox" id="same" data-k="same">Même taille de lettres partout</label>
 <label class="chk" id="l-frame"><input type="checkbox" id="frame" data-k="frame">Filet décoratif au bord</label>
+</fieldset>
+<fieldset id="p-col" hidden>
+<h2>Couleurs imprimées</h2>
+<div class="g">
+<label id="l-c1">Fond<input type="color" id="c1" data-k="c1"></label>
+<label id="l-c3">Filet<input type="color" id="c3" data-k="c3"></label>
+<label><span id="c2-t">Texte et dessin</span><input type="color" id="c2" data-k="c2"></label>
+</div>
 </fieldset>
 <fieldset>
 <h2>Machine et support</h2>
@@ -144,8 +151,13 @@ ol{margin:0;padding-left:22px;display:grid;gap:8px}
 <label>Format<select id="sheet" data-k="sheet"></select></label>
 <label class="cust">Largeur (cm)<input id="cw" data-k="cw" data-n="3,30" inputmode="decimal"></label>
 <label class="cust">Longueur (cm)<input id="ch" data-k="ch" data-n="3,60" inputmode="decimal"></label>
+<label>Espace entre les éléments (mm)<input id="esp" data-k="esp" data-n="1,30" data-u="mm" inputmode="decimal"></label>
+<label id="l-weed">Cadre d’échenillage<select id="weed" data-k="weed"><option value="none">Aucun</option><option value="word">Autour de chaque mot ou motif</option><option value="sheet">Autour de la planche</option></select></label>
+<label>Calques du fichier<select id="calq" data-k="calq"><option value="piece">Un groupe par élément</option><option value="color">Un calque par couleur</option></select></label>
 <label id="l-fold">Plis<select id="fold" data-k="fold"><option value="score">Trait à rainer</option><option value="dash">Pointillés découpés</option></select></label>
 </div>
+<p class="hint" id="weedhint">Le cadre est un rectangle découpé autour du texte. Il aide à retirer proprement le vinyle ou le flex en trop.</p>
+<p class="hint" id="calqhint"></p>
 <p class="hint" id="foldhint"></p>
 <div class="chips"><button id="undo" type="button">Annuler</button><button id="reset" type="button">Tout réinitialiser</button></div>
 </fieldset>
@@ -226,11 +238,11 @@ cpop:{t:'card',n:'Décor en relief',ic:'M4 37h38M4 37l5-14h28l5 14M23 32c-15-10-
  asm:['Pliez la carte en deux en poussant la petite marche vers vous.','Collez le décor sur la face avant de la marche, sa pointe ou son bas au ras de la carte.','Collez la couverture derrière, sans mettre de colle sur la marche.','Refermez la carte : le décor ne doit pas dépasser. Il se dresse quand elle est ouverte à moitié.'],go:(d,o)=>cardAdd('cpop',cardPop(d.a,d.b,o),d,o)},
 garland:{t:'party',nf:1,n:'Guirlande',ic:'M2 6q21 9 42 0M6 8v12l5 5 5-5v-10M18 10v12l5 5 5-5v-12M30 10v10l5 5 5-5v-12',f:{a:'Largeur d’un fanion',b:'Hauteur d’un fanion'},r:{a:[5,28],b:[5,28]},
  pre:{'Anniversaire':{a:10,b:13,o:{txt:'Joyeux anniversaire'}},'Noël':{a:10,b:13,o:{txt:'Joyeux Noël'}},'Mariage':{a:10,b:13,o:{txt:'Vive les mariés'}},'Bienvenue':{a:10,b:13,o:{txt:'Bienvenue'}}},
- o:{txt:{n:'Texte, une lettre par fanion',v:'Joyeux anniversaire',t:'area'},shape:{n:'Forme',s:{point:'En pointe',swallow:'Queue de pie',round:'Arrondi'}},style:{n:'Lettres',s:{glue:'À coller, autre couleur',cut:'Découpées',pen:'Au stylo'}},font:{n:'Police',t:'font',v:'fredoka'}},
+ o:{txt:{n:'Texte, une lettre par fanion',v:'Joyeux anniversaire',t:'area'},shape:{n:'Forme',s:{point:'En pointe',swallow:'Queue de pie',round:'Arrondi'}},style:{n:'Lettres',s:{glue:'À coller, autre couleur',cut:'Découpées',pen:'Au stylo',print:'Imprimées, puis fanion découpé'}},font:{n:'Police',t:'font',v:'fredoka'},trim:{n:'Filet décoratif au bord',t:'chk',v:false,if:o=>o.style==='print'}},
  asm:['Collez une lettre au centre de chaque fanion, si vous avez choisi les lettres à coller.','Enfilez un ruban ou une ficelle dans les deux trous du haut.','Les espaces entre les mots sont remplacés par un fanion à cœur.'],go:(d,o)=>garland(d.a,d.b,o)},
 topper:{t:'party',nf:1,n:'Décor de gâteau',ic:'M8 18q4-12 7-3t6-2 6 1 11-3M8 20h30M15 20v17M31 20v17',f:{a:'Largeur du texte'},r:{a:[6,28]},
  pre:{'Prénom':{a:12,o:{txt:'Camille'}},'Âge':{a:7,o:{txt:'40'}},'Mariage':{a:16,o:{txt:'Just married'}},'Fête':{a:16,o:{txt:'Bon anniversaire'}}},
- o:{txt:{n:'Texte',v:'Camille'},font:{n:'Police',t:'font',v:'pacifico'}},
+ o:{txt:{n:'Texte',v:'Camille'},font:{n:'Police',t:'font',v:'pacifico'},style:{n:'Résultat',s:{solid:'Découpé',print:'Imprimé puis découpé'}}},
  asm:['Tout est d’une seule pièce : une barre et de petits ponts relient les lettres et les accents.','Pour plus de rigidité, découpez-en deux et collez-les dos à dos.','Le papier ne doit pas toucher le gâteau : entourez les tiges de film alimentaire, ou collez-les sur des piques en bois.'],go:(d,o)=>topper(d.a,o)},
 draw:{t:'textile',nf:1,flex:1,n:'Dessin et texte',ic:'M14 4L4 10l4 8 4-2v20h22V16l4 2 4-8-10-6q-9 6-18 0zM23 29c-9-6-6-12-2-11q2 0 2 2 0-2 2-2c4-1 7 5-2 11z',f:{a:'Largeur maximale',b:'Hauteur maximale'},r:{a:[3,59],b:[3,59]},tip:'Flex thermocollant : posez-le face brillante contre le tapis.',
  pre:{'T-shirt enfant':{a:16,b:18},'T-shirt adulte':{a:20,b:26},'Body bébé':{a:9,b:10},'Sac':{a:20,b:24}},
@@ -238,7 +250,7 @@ draw:{t:'textile',nf:1,flex:1,n:'Dessin et texte',ic:'M14 4L4 10l4 8 4-2v20h22V1
  asm:['Retirez le flex autour du dessin, puis dans les petits vides.','Posez le motif à l’endroit sur le textile, film transparent dessus, puis pressez à chaud. Suivez la température indiquée pour votre flex.','Laissez tiédir et décollez le film.'],go:(d,o)=>motif(d.a,d.b,o)},
 birth:{t:'party',nf:1,n:'Plaque de naissance',ic:'M23 4a16 16 0 1 0 .1 0M23 18c-7-5-5-9-2-9q2 0 2 2 0-2 2-2c3 0 5 4-2 9zM14 23h18M17 29h12',f:{a:'Largeur',b:'Hauteur'},r:{a:[8,29],b:[8,29]},
  pre:{'Ronde':{a:18,b:18,o:{shape:'circle'}},'Nuage':{a:20,b:15,o:{shape:'cloud'}},'Cœur':{a:20,b:18,o:{shape:'heart'}},'Cadre':{a:13,b:18,o:{shape:'round'}}},
- o:{pic:{n:'Dessin',t:'pic',s:PN,v:'rabbit'},txt:{n:'Prénom',v:'Camille'},font:{n:'Police du prénom',t:'font',v:'pacifico'},date:{n:'Date et heure',v:'12 mars 2027 à 8 h 30'},meas:{n:'Poids et taille',v:'3,250 kg - 50 cm'},font2:{n:'Police des détails',t:'font',v:'montserrat'},shape:{n:'Forme',s:{circle:'Ronde',cloud:'Nuage',heart:'Cœur',round:'Rectangle arrondi'}},style:{n:'Dessin et texte',s:{glue:'À coller, autre couleur',pen:'Au stylo'}},hang:{n:'Trou pour un ruban',t:'chk',v:false}},
+ o:{pic:{n:'Dessin',t:'pic',s:PN,v:'rabbit'},txt:{n:'Prénom',v:'Camille'},font:{n:'Police du prénom',t:'font',v:'pacifico'},date:{n:'Date et heure',v:'12 mars 2027 à 8 h 30'},meas:{n:'Poids et taille',v:'3,250 kg - 50 cm'},font2:{n:'Police des détails',t:'font',v:'montserrat'},shape:{n:'Forme',s:{circle:'Ronde',cloud:'Nuage',heart:'Cœur',round:'Rectangle arrondi'}},style:{n:'Dessin et texte',s:{glue:'À coller, autre couleur',pen:'Au stylo',print:'Imprimé puis découpé'}},hang:{n:'Trou pour un ruban',t:'chk',v:false},trim:{n:'Filet décoratif au bord',t:'chk',v:false,if:o=>o.style==='print'}},
  asm:['Découpez la plaque et le motif : chacun a sa planche.','Reportez le motif en vinyle d’un seul bloc avec du papier transfert, bien centré.','Objet de décoration : à garder hors de portée de bébé.'],go:(d,o)=>birth(d.a,d.b,o)},
 arc:{t:'textile',nf:1,flex:1,n:'Texte arrondi',ic:'M5 26q18-24 36 0M12 27l2-5 2 5M21 21v-6h4M31 27v-5M16 34h14',f:{a:'Largeur'},r:{a:[4,59]},tip:'Flex thermocollant : posez-le face brillante contre le tapis.',
  pre:{'T-shirt adulte':{a:25},'T-shirt enfant':{a:18},'Body bébé':{a:10},'Sac':{a:20}},
@@ -267,16 +279,16 @@ mark:{t:'gift',nf:1,n:'Marque-page',ic:'M15 3h16v34H15zM23 3v5M21 14h4M21 20h4M2
  o:{txt:{n:'Texte',v:'Camille'},style:{n:'Façon',s:{cut:'Découpé',pen:'Au stylo'}},font:{n:'Police',t:'font',v:'pochoir'}},asm:['Nouez un ruban ou un pompon dans le trou.'],go:(d,o)=>bookmark(d.a,d.b,o)},
 board:{t:'deco',nf:1,n:'Panneau',ic:'M6 12h34v24H6zM14 12l9-8 9 8M13 20h20M13 28h20',f:{a:'Largeur',b:'Hauteur'},r:{a:[6,59],b:[6,59]},tip:'Pour le support : carton épais, bois fin ou cuir rigide sur la Maker 4, avec la lame adaptée. Papier fort sur la Joy Xtra.',
  pre:{'Porte':{a:20,b:14,o:{shape:'round'}},'Arche':{a:16,b:22,o:{shape:'arch'}},'Maison':{a:18,b:22,o:{shape:'house'}},'Ovale':{a:20,b:15,o:{shape:'oval'}}},
- o:{draw:{n:'Avec un dessin',t:'chk',v:true},pic:{n:'Dessin',t:'pic',s:PN,v:'flower',if:o=>o.draw},txt:{n:'Une ligne de texte par ligne',t:'area',v:'Bienvenue\nchez nous'},shape:{n:'Forme',s:{round:'Coins arrondis',arch:'Arche',house:'Maison',oval:'Ovale'}},style:{n:'Dessin et texte',s:{glue:'À coller, autre couleur',cut:'Découpés dans le panneau',pen:'Au stylo'}},font:{n:'Police',t:'font',v:'pacifico'},hang:{n:'Trous pour l’accrocher',t:'chk',v:true}},
+ o:{draw:{n:'Avec un dessin',t:'chk',v:true},pic:{n:'Dessin',t:'pic',s:PN,v:'flower',if:o=>o.draw},txt:{n:'Une ligne de texte par ligne',t:'area',v:'Bienvenue\nchez nous'},shape:{n:'Forme',s:{round:'Coins arrondis',arch:'Arche',house:'Maison',oval:'Ovale'}},style:{n:'Dessin et texte',s:{glue:'À coller, autre couleur',cut:'Découpés dans le panneau',pen:'Au stylo',print:'Imprimé puis découpé'}},font:{n:'Police',t:'font',v:'pacifico'},hang:{n:'Trous pour l’accrocher',t:'chk',v:true},trim:{n:'Filet décoratif au bord',t:'chk',v:false,if:o=>o.style==='print'}},
  asm:['Découpez le panneau et le motif : chacun a sa planche.','Motif en vinyle : reportez-le d’un seul bloc avec du papier transfert. En papier : collez pièce par pièce.','Passez un ruban ou une ficelle dans les trous.'],go:(d,o)=>board(d.a,d.b,o)},
 lantern:{t:'deco',n:'Lanterne',ic:'M12 10h22v26H12zM12 10l4-6h14l4 6M20 16h6M20 22h6M20 28h6',f:{a:'Largeur d’un côté',b:'Hauteur'},r:{a:[3,14],b:[4,28]},pre:{'Petite':{a:5,b:9},'Moyenne':{a:6,b:13},'Haute':{a:6.5,b:20}},
  o:{motif:{n:'Motif',s:{star:'Étoiles',heart:'Cœurs',dot:'Ronds',window:'Fenêtres'}}},asm:['Pliez les quatre traits vers l’arrière.','Collez la languette étroite à l’intérieur du premier côté.','Pour adoucir la lumière, collez du papier calque à l’intérieur avant de fermer.','Bougie LED uniquement, jamais de vraie flamme.'],go:(d,o)=>lantern(d.a,d.b,o)},
 flower:{t:'deco',nf:1,n:'Fleur à enrouler',ic:'M23 20q3-4 5 0t-5 5-9-5 9-9 13 9-13 13-17-13',f:{a:'Diamètre à plat'},r:{a:[5,29]},pre:{'Petite':{a:8},'Moyenne':{a:12},'Grande':{a:20}},
  o:{edge:{n:'Bord',s:{wave:'Ondulé',flat:'Lisse'}},nb:{n:'Nombre',v:'2',s:{1:'1',2:'2',3:'3',4:'4',6:'6',12:'12'}}},asm:['Partez du bout extérieur et enroulez la bande bien serrée.','Relâchez un peu pour ouvrir la fleur.','Mettez de la colle sur le rond du centre et posez la fleur dessus.'],go:(d,o)=>flower(d.a,o)},
 flake:{t:'deco',nf:1,n:'Flocons',ic:'M23 4v32M9 12l28 16M9 28l28-16M19 6l4 4 4-4M19 34l4-4 4 4',f:{a:'Diamètre'},r:{a:[4,29]},pre:{'Petit':{a:6},'Moyen':{a:9},'Grand':{a:18}},
- o:{nb:{n:'Nombre, tous différents',v:'4',s:{1:'1',2:'2',3:'3',4:'4',6:'6',8:'8'}},seed:{n:'Dessiner d’autres flocons',t:'seed',v:'2026'}},asm:['Décollez-les doucement du tapis : pliez le tapis, pas le papier.','Suspendez-les avec un fil passé dans une branche.'],go:(d,o)=>flakes(d.a,o)},
-wall:{t:'deco',nf:1,n:'Phrase murale',ic:'M5 10h36M10 20h26M5 30h36',f:{a:'Largeur de la plus longue ligne'},r:{a:[5,59]},tip:'Vinyle adhésif, sans miroir. Pour plus de 28 cm de large, choisissez le tapis 30 × 60 cm.',pre:{'Cadre':{a:18},'Mur':{a:50}},
- o:{txt:{n:'Une ligne de texte par ligne',t:'area',v:'La vie est belle\nà la maison'},font:{n:'Police',t:'font',v:'pacifico'}},asm:['Retirez le vinyle autour des lettres.','Reportez chaque ligne avec du papier transfert, en commençant par celle du haut.'],go:(d,o)=>phrase(d.a,o)}
+ o:{nb:{n:'Nombre, tous différents',v:'4',s:{1:'1',2:'2',3:'3',4:'4',6:'6',8:'8'}},style:{n:'Résultat',s:{solid:'Découpé',print:'Imprimé puis découpé'}},seed:{n:'Dessiner d’autres flocons',t:'seed',v:'2026'}},asm:['Décollez-les doucement du tapis : pliez le tapis, pas le papier.','Suspendez-les avec un fil passé dans une branche.'],go:(d,o)=>flakes(d.a,o)},
+wall:{t:'deco',nf:1,vinyl:1,n:'Phrase murale',ic:'M5 10h36M10 20h26M5 30h36',f:{a:'Largeur de la plus longue ligne'},r:{a:[5,59]},tip:'Vinyle adhésif, sans miroir. Pour plus de 28 cm de large, choisissez le tapis 30 × 60 cm.',pre:{'Cadre':{a:18},'Mur':{a:50}},
+ o:{txt:{n:'Une ligne de texte par ligne',t:'area',v:'La vie est belle\nà la maison'},font:{n:'Police',t:'font',v:'pacifico'},style:{n:'Résultat',s:{solid:'Découpé',print:'Imprimé puis découpé'}}},asm:['Retirez le vinyle autour des lettres.','Reportez chaque ligne avec du papier transfert, en commençant par celle du haut.'],go:(d,o)=>phrase(d.a,o)}
 };
 const TABS={box:'Boîtes',card:'Cartes',party:'Fêtes',textile:'Textile',gift:'Cuir et feutrine',deco:'Maison',lab:'Étiquettes'};
 const mk=()=>S.tab==='box'||S.tab==='lab'?S.model:S.sel[S.tab],optsOf=()=>S.opts[mk()]||{};
@@ -342,11 +354,13 @@ const edge=(q,x,y)=>Math.min(...q.map(([a,b],i)=>{const [c,d]=q[(i+1)%q.length],
 const rnd=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
 /* Fêtes */
+/* Filet : même forme réduite deux fois ; l'entre-deux est rempli. */
+const inset=(p,w,h,m)=>tf(p,(x,y)=>[w/2+(x-w/2)*(w-2*m)/w,h/2+(y-h/2)*(h-2*m)/h]),trimOf=(p,w,h,m=2)=>[inset(p,w,h,m),inset(p,w,h,m+.7)];
 const FLAG={point:(w,h)=>poly([[0,0],[w,0],[w,h*.72],[w/2,h],[0,h*.72]]),swallow:(w,h)=>poly([[0,0],[w,0],[w,h],[w/2,h*.8],[0,h]]),round:(w,h)=>[['M',0,0],['L',w,0],['L',w,h-w/2],['C',w,h-w/2+w/2*K,w/2+w/2*K,h,w/2,h],['C',w/2-w/2*K,h,0,h-w/2+w/2*K,0,h-w/2],['Z']]};
 function garland(w,h,o){const cs=[...o.txt.trim().replace(/\s+/g,' ').toLocaleUpperCase('fr')],gl=cs.map(c=>c===' '?null:glyphs(c,o.font)),ok=gl.filter(g=>g&&g.length);if(!ok.length)return[];
  if(o.shape==='round')h=Math.max(h,w*.8);const B=ok.map(g=>bounds([g])),y0=Math.min(...B.map(b=>b.y)),y1=Math.max(...B.map(b=>b.y+b.h)),k=Math.min(w*.66/Math.max(...B.map(b=>b.w)),h*.5/(y1-y0)),cy=h*.45,out=[];
- cs.forEach((c,i)=>{const g=gl[i];if(g&&!g.length)return;const f={name:'Fanion',sheet:'Fanions',cut:[FLAG[o.shape](w,h),ell(7,7,2),ell(w-7,7,2)],pen:[],fold:[]},dst={cut:f.cut,pen:f.pen}[o.style];out.push(f);
-  if(!g){f.cut.push(heart(w/2,cy,w*.42,w*.39));return}const b=bounds([g]),p=tf(g,(x,y)=>[w/2+(x-b.x-b.w/2)*k,cy+(y-(y0+y1)/2)*k]);
+ cs.forEach((c,i)=>{const g=gl[i];if(g&&!g.length)return;const f={name:'Fanion',sheet:'Fanions',cut:[FLAG[o.shape](w,h),ell(7,7,2),ell(w-7,7,2)],pen:[],fold:[],ink:[],inkfr:[]},dst={cut:f.cut,pen:f.pen,print:f.ink}[o.style];out.push(f);if(o.style==='print'&&o.trim)f.inkfr=trimOf(FLAG[o.shape](w,h),w,h);
+  if(!g){(o.style==='print'?f.ink:f.cut).push(heart(w/2,cy,w*.42,w*.39));return}const b=bounds([g]),p=tf(g,(x,y)=>[w/2+(x-b.x-b.w/2)*k,cy+(y-(y0+y1)/2)*k]);
   dst?dst.push(p):out.push({name:'Lettre',sheet:'Lettres',cut:[p],pen:[],fold:[]})});return out}
 function topper(w,o){const t=textBlock([o.txt.trim()],o.font);if(!t)return[];const k=w/t.b.w,p=place(t,k,w/2,0),b=bounds(p),base=k*(-t.b.y-t.b.h/2),th=Math.max(3,w*.022),stick=x=>poly([[x-2.2,base],[x+2.2,base],[x+2.2,base+72],[x,base+78],[x-2.2,base+72]]);
  return [{name:'Décor de gâteau',cut:linked(fuse(p,[bar(0,base+th*.2,w,base+th*.2,th)],[stick(w*.25)],[stick(w*.75)]),2),pen:[],fold:[]}]}
@@ -369,7 +383,7 @@ function earrings(w,h,o){const f=EAR[o.shape],s=f(w,h),q=flat(s)[0];let y=1;whil
  if(o.motif==='same')cut.push(shift(f(w*.46,h*.4),w*.27,cy-h*.2));if(o.motif==='heart')cut.push(heart(w/2,cy,w*.42,w*.39));return [0,1].map(()=>({name:'Boucles',cut,pen:[],fold:[]}))}
 function holder(a,b,o){const W=a+14,H=b+10,F=H-12,g=+o.pitch,r=5,c=r*(1-K),side=(h,notch)=>[['M',0,0],...(notch?[['L',W/2-11,0],['C',W/2-11,14.6,W/2+11,14.6,W/2+11,0]]:[]),['L',W,0],['L',W,h-r],['C',W,h-c,W-c,h,W-r,h],['L',r,h],['C',c,h,0,h-c,0,h-r],['Z']],m=3.5;
  const holes=h=>{const o=[],nx=Math.round((W-2*m)/g),gx=(W-2*m)/nx;for(let i=0;i<=nx;i++)o.push(ell(m+i*gx,h-m,.6));for(let y=h-m-g;y>=h-F+m;y-=g)o.push(ell(m,y,.6),ell(W-m,y,.6));return o};
- return [{name:'Dos',sheet:'Étui',cut:[side(H),...holes(H)],pen:[],fold:[]},{name:'Poche',sheet:'Étui',cut:[side(F,1),...holes(F)],pen:[],fold:[]}]}
+ return [{name:'Dos',sheet:'Étui',cut:[side(H)],sew:holes(H),pen:[],fold:[]},{name:'Poche',sheet:'Étui',cut:[side(F,1)],sew:holes(F),pen:[],fold:[]}]}
 function bookmark(w,h,o){const p={name:'Marque-page',cut:[SH.round(w,h),ell(w/2,8,2.5)],pen:[],fold:[]},t=textBlock(two(o.txt),o.font);if(t){const cy=(h+14)/2;p[o.style].push(...place(t,fitOf(t,h-28,w*.6),0,0).map(q=>shift(spin(q,Math.PI/2),w/2,cy)))}return [p]}
 
 /* Maison */
@@ -401,22 +415,21 @@ const parse=t=>{const out=[];for(let l of t.split('\n')){l=l.trim();if(!l)contin
 const labParts=S=>{const list=parse(S.list),only=S.mode==='only';let w=S.lw*10,h=S.lh*10;if(S.shape==='circle'&&!only)w=h=Math.min(w,h);
  const [fw,fh,sx=0,sy=0]=BX[S.shape];let x0,x1,y0,y1;
  if(only)[x0,x1,y0,y1]=[0,w,0,h];else{x0=w*(.5+sx-fw/2);x1=w*(.5+sx+fw/2);y0=h*(.5+sy-fh/2);y1=h*(.5+sy+fh/2)}
- const holes=[],inset=S.shape==='scallop'?.1*Math.min(w,h)+4:5;
- if(!only){const top=S.shape==='heart'?h*.17+5:inset;
+ const holes=[],sew=[],gapIn=S.shape==='scallop'?.1*Math.min(w,h)+4:5;
+ if(!only){const top=S.shape==='heart'?h*.17+5:gapIn;
   if(S.hole==='top'){holes.push(ell(w/2,top,2));y0=Math.max(y0,top+3.5)}
-  if(S.hole==='left'||S.hole==='both'){const hy=S.shape==='heart'?h*.32:h/2;holes.push(ell(inset+1,hy,2));x0=Math.max(x0,inset+4.5)}
-  if(S.hole==='both'){const q=S.shape==='banner'?w-h*.35-6:w-inset-1;holes.push(ell(q,S.shape==='heart'?h*.32:h/2,2));x1=Math.min(x1,q-3.5)}
-  if(S.hole==='sew'){const m=S.shape==='scallop'?inset:3.5,line=flat(tf(SH[S.shape](w,h),(x,y)=>[w/2+(x-w/2)*(w-2*m)/w,h/2+(y-h/2)*(h-2*m)/h]))[0],a=line[0];line.push(a);let len=0;const cum=[0];for(let i=1;i<line.length;i++)cum.push(len+=Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));
-   const pts=[],n=Math.max(8,Math.round(len/5));for(let i=0,j=1;i<n;i++){const s=len*(i+.5)/n;while(cum[j]<s)j++;const t=(s-cum[j-1])/(cum[j]-cum[j-1]);const hx=line[j-1][0]+(line[j][0]-line[j-1][0])*t,hy=line[j-1][1]+(line[j][1]-line[j-1][1])*t;if(!pts.some(q=>Math.hypot(q[0]-hx,q[1]-hy)<3)){pts.push([hx,hy]);holes.push(ell(hx,hy,.75))}}
+  if(S.hole==='left'||S.hole==='both'){const hy=S.shape==='heart'?h*.32:h/2;holes.push(ell(gapIn+1,hy,2));x0=Math.max(x0,gapIn+4.5)}
+  if(S.hole==='both'){const q=S.shape==='banner'?w-h*.35-6:w-gapIn-1;holes.push(ell(q,S.shape==='heart'?h*.32:h/2,2));x1=Math.min(x1,q-3.5)}
+  if(S.hole==='sew'){const m=S.shape==='scallop'?gapIn:3.5,line=flat(tf(SH[S.shape](w,h),(x,y)=>[w/2+(x-w/2)*(w-2*m)/w,h/2+(y-h/2)*(h-2*m)/h]))[0],a=line[0];line.push(a);let len=0;const cum=[0];for(let i=1;i<line.length;i++)cum.push(len+=Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));
+   const pts=[],n=Math.max(8,Math.round(len/5));for(let i=0,j=1;i<n;i++){const s=len*(i+.5)/n;while(cum[j]<s)j++;const t=(s-cum[j-1])/(cum[j]-cum[j-1]);const hx=line[j-1][0]+(line[j][0]-line[j-1][0])*t,hy=line[j-1][1]+(line[j][1]-line[j-1][1])*t;if(!pts.some(q=>Math.hypot(q[0]-hx,q[1]-hy)<3)){pts.push([hx,hy]);(S.mode==='print'?holes:sew).push(ell(hx,hy,.75))}}
    x0=Math.max(x0,m+4);x1=Math.min(x1,w-m-4);y0=Math.max(y0,m+2.5);y1=Math.min(y1,h-m-2.5)}}
  if(S.gap){if(S.hole==='left')x0+=S.gap;else y0+=S.gap}
  const bw=Math.max(2,x1-x0),bh=Math.max(2,y1-y0),cx=(x0+x1)/2,cy=(y0+y1)/2,tb=list.map(l=>textBlock(l,S.font));
  const ks=tb.map(t=>t?fitOf(t,bw,bh):1e9),kmin=Math.min(...ks);
  return list.map((l,i)=>{const t=tb[i],p={name:l[0],cut:[],pen:[],fold:[],ink:[]},tx=t?place(t,S.same?kmin:ks[i],cx,cy):[];
   if(only){p.cut=tx;return tx.length?p:null}
-  p.cut=[SH[S.shape](w,h),...holes];if(S.mode==='cut')p.cut.push(...tx);else p[S.mode==='print'?'ink':'pen'].push(...tx);
-  if(S.frame){const m=S.hole==='sew'?1.6:2;const fr=tf(SH[S.shape](w,h),(x,y)=>[w/2+(x-w/2)*(w-2*m)/w,h/2+(y-h/2)*(h-2*m)/h]);
-   if(S.mode==='print'){const m2=m+.7;p.ink.push(fr,tf(SH[S.shape](w,h),(x,y)=>[w/2+(x-w/2)*(w-2*m2)/w,h/2+(y-h/2)*(h-2*m2)/h]))}else p.pen.push(fr)}
+  p.cut=[SH[S.shape](w,h),...holes];p.sew=sew;if(S.mode==='cut')p.cut.push(...tx);else p[S.mode==='print'?'ink':'pen'].push(...tx);
+  if(S.frame){const m=S.hole==='sew'?1.6:2,q=SH[S.shape](w,h);if(S.mode==='print')p.inkfr=trimOf(q,w,h,m);else p.penfr=[inset(q,w,h,m)]}
   return p}).filter(Boolean)};
 
 /* ---------- Dessins tout prêts (vides = contours imbriqués) ---------- */
@@ -495,27 +508,30 @@ const PLATE={round:[SH0('round'),.5,.5,.84,.82],oval:[SH0('oval'),.5,.5,.68,.68]
  house:[(w,h)=>poly([[w/2,0],[w,h*.3],[w,h],[0,h],[0,h*.3]]),.5,.6,.82,.66],
  cloud:[(w,h)=>{const p=CLOUD(),b=bounds(p);return tf(p[0],(x,y)=>[(x-b.x)*w/b.w,(y-b.y)*h/b.h])},.5,.57,.74,.66]};
 function SH0(k){return (w,h)=>SH[k](w,h)}
-const dress=(P,ink,o,sheet)=>{if(!ink.length)return [P];if(o.style!=='glue'){P[o.style].push(...ink);return [P]}return [P,{name:sheet,cut:ink,pen:[],fold:[]}]};
+const dress=(P,ink,o,sheet,w,h)=>{if(o.style==='print'){P.ink=ink;if(o.trim)P.inkfr=trimOf(P.cut[0],w,h);return [P]}if(!ink.length)return [P];if(o.style!=='glue'){P[o.style].push(...ink);return [P]}return [P,{name:sheet,cut:ink,pen:[],fold:[]}]};
 function board(w,h,o){const [f,fx,fy,fw,fh]=PLATE[o.shape],P={name:'Panneau',cut:[f(w,h)],pen:[],fold:[]},one=/oval|arch|house/.test(o.shape),hy=o.shape==='house'?h*.12+4:9;let y0=h*(fy-fh/2),y1=h*(fy+fh/2);const cx=w*fx,bw=w*fw;
  if(o.hang){P.cut.push(...(one?[w/2]:[w*.14,w*.86]).map(x=>ell(x,hy,2.5)));y0=Math.max(y0,hy+6)}
  const L=lines(o.txt).slice(0,6).map(l=>textBlock([l],o.font)).filter(Boolean),H=y1-y0,ph=o.draw?(L.length?H*.5:H):0,ink=o.draw?putPic(o.pic,bw,ph*.94,cx,y0+ph/2):[];
  if(L.length){const s=(H-ph)/L.length,k=Math.min(...L.map(t=>fitOf(t,bw,s*.78)));L.forEach((t,i)=>ink.push(...place(t,k,cx,y0+ph+s*(i+.5))))}
- return dress(P,ink,o,'Motif et texte')}
+ return dress(P,ink,o,'Motif et texte',w,h)}
 function birth(w,h,o){if(o.shape==='circle')w=h=Math.min(w,h);const [f,fx,fy,fw,fh]=PLATE[o.shape],P={name:'Plaque',cut:[f(w,h)],pen:[],fold:[]},bw=w*fw,H=h*fh,cx=w*fx,info=[o.date.trim(),o.meas.trim()].filter(Boolean),row=H*.12,ph=H*.42,nh=H-ph-info.length*row,y=h*(fy-fh/2);
  const ink=[...putPic(o.pic,bw*.8,ph*.95,cx,y+ph/2),...line1(o.txt.trim(),o.font,bw,nh*.82,cx,y+ph+nh/2)],L=info.map(t=>textBlock([t],o.font2)).filter(Boolean);if(L.length){const k=Math.min(...L.map(t=>fitOf(t,bw*.86,row*.66)));L.forEach((t,i)=>ink.push(...place(t,k,cx,y+ph+nh+row*(i+.55))))}
- if(o.hang)P.cut.push(ell(w/2,o.shape==='heart'?h*.17+7:o.shape==='cloud'?h*.05+6:8,2));return dress(P,ink,o,'Dessin et texte')}
+ if(o.hang)P.cut.push(ell(w/2,o.shape==='heart'?h*.17+7:o.shape==='cloud'?h*.05+6:8,2));return dress(P,ink,o,'Dessin et texte',w,h)}
 
 /* ---------- Mise en planche ---------- */
-const LAY=['cut','slit','pen','fold','ink'];
-const norm=(p,rot)=>{const b=bounds([...p.cut,...(p.slit||[])]),f=rot?(x,y)=>[b.y+b.h-y,x-b.x]:(x,y)=>[x-b.x,y-b.y],q={...p,w:rot?b.h:b.w,h:rot?b.w:b.h};for(const k of LAY)q[k]=(p[k]||[]).map(s=>tf(s,f));if(p.lab)q.lab=f(...p.lab);return q};
+/* cut contour, sew trous de couture, weed cadre d'échenillage, slit fentes, pen/penfr texte et filet au stylo, ink/inkfr texte et filet imprimés */
+const LAY=['cut','sew','weed','slit','pen','penfr','fold','ink','inkfr'],WM=4;
+const outer=p=>bounds([...p.cut,...(p.slit||[]),...(p.weed||[])]),around4=b=>poly([[b.x-WM,b.y-WM],[b.x+b.w+WM,b.y-WM],[b.x+b.w+WM,b.y+b.h+WM],[b.x-WM,b.y+b.h+WM]]);
+const norm=(p,rot)=>{const b=outer(p),f=rot?(x,y)=>[b.y+b.h-y,x-b.x]:(x,y)=>[x-b.x,y-b.y],q={...p,w:rot?b.h:b.w,h:rot?b.w:b.h};for(const k of LAY)q[k]=(p[k]||[]).map(s=>tf(s,f));if(p.lab)q.lab=f(...p.lab);return q};
 const pack=(ps,W,H,g)=>{const sh=[];for(const p of ps){if(p.w>W+.01||p.h>H+.01)return null;let done=false;for(const s of sh){for(const r of s.rows)if(r.x+p.w<=W+.01&&p.h<=r.h+.01){s.items.push([p,r.x,r.y]);r.x+=p.w+g;done=true;break}if(done)break;if(s.y+p.h<=H+.01){s.items.push([p,0,s.y]);s.rows.push({x:p.w+g,y:s.y,h:p.h});s.y+=p.h+g;done=true;break}}
  if(!done)sh.push({items:[[p,0,0]],rows:[{x:p.w+g,y:0,h:p.h}],y:p.h+g})}return sh};
-const layout=(ps,W,H,g)=>{const n=ps.length,opts=n<4?[...Array(2**n)].map((_,m)=>ps.map((_,i)=>!!(m>>i&1))):[ps.map(()=>false),ps.map(()=>true)];let best=null;for(const o of opts){const s=pack(ps.map((p,i)=>norm(p,o[i])),W,H,g);if(s&&(!best||s.length<best.length))best=s}
- return best&&best.map(s=>{const o={cut:[],slit:[],pen:[],fold:[],ink:[],labs:[],n:s.items.length};for(const [p,x,y] of s.items){for(const k of LAY)o[k].push(...p[k].map(c=>tf(c,(a,b)=>[a+x,b+y])));if(p.lab)o.labs.push([p.name,p.lab[0]+x,p.lab[1]+y])}o.b=bounds(o.cut);return o})};
+const layout=(ps,W,H,g)=>{const wd=canWeed()?S.weed:'none',m=wd==='sheet'?WM:0;W-=2*m;H-=2*m;if(wd==='word')ps=ps.map(p=>({...p,weed:[around4(bounds(p.cut))]}));const n=ps.length,opts=n<4?[...Array(2**n)].map((_,m)=>ps.map((_,i)=>!!(m>>i&1))):[ps.map(()=>false),ps.map(()=>true)];let best=null;for(const o of opts){const s=pack(ps.map((p,i)=>norm(p,o[i])),W,H,g);if(s&&(!best||s.length<best.length))best=s}
+ return best&&best.map(s=>{const o={items:[],labs:[],n:s.items.length};for(const k of LAY)o[k]=[];for(const [p,x,y] of s.items){const it={name:p.name};for(const k of LAY){it[k]=p[k].map(c=>tf(c,(a,b)=>[a+x+m,b+y+m]));o[k].push(...it[k])}o.items.push(it);if(p.lab)o.labs.push([p.name,p.lab[0]+x+m,p.lab[1]+y+m])}
+  if(m){o.frame=[around4(bounds(o.cut))];o.weed.push(...o.frame)}o.b=outer(o);return o})};
 
 /* ---------- État ---------- */
 const preD=(m,p)=>Object.fromEntries(Object.keys(m.f).map(k=>[k,p[k]]));
-const DEF={tab:'box',model:'tray',dims:Object.fromEntries(Object.entries(M).map(([k,m])=>[k,preD(m,Object.values(m.pre)[0])])),sel:Object.fromEntries(Object.keys(TABS).filter(t=>t!=='box'&&t!=='lab').map(t=>[t,Object.keys(M).find(k=>M[k].t===t)])),opts:Object.fromEntries(Object.entries(M).filter(([,m])=>m.o).map(([k,m])=>[k,Object.fromEntries(Object.entries(m.o).map(([q,x])=>[q,x.v??Object.keys(x.s)[0]]))])),deco:'heart',boxtxt:'Pour toi',boxfont:'pacifico',list:'Farine\nSucre\nRiz\nPâtes\nThé vert\nCafé\nÉpices\nLevure',mode:'pen',shape:'round',lw:6,lh:3,font:'pacifico',hole:'none',c1:'#fff3d6',c2:'#14282a',same:true,frame:false,imgMode:'lines',imgT:0,imgInv:false,imgFine:'mid',mach:'maker',sheet:'a4',cw:15,ch:20,fold:'score'};
+const DEF={tab:'box',model:'tray',dims:Object.fromEntries(Object.entries(M).map(([k,m])=>[k,preD(m,Object.values(m.pre)[0])])),sel:Object.fromEntries(Object.keys(TABS).filter(t=>t!=='box'&&t!=='lab').map(t=>[t,Object.keys(M).find(k=>M[k].t===t)])),opts:Object.fromEntries(Object.entries(M).filter(([,m])=>m.o).map(([k,m])=>[k,Object.fromEntries(Object.entries(m.o).map(([q,x])=>[q,x.v??Object.keys(x.s)[0]]))])),deco:'heart',boxtxt:'Pour toi',boxfont:'pacifico',list:'Farine\nSucre\nRiz\nPâtes\nThé vert\nCafé\nÉpices\nLevure',mode:'pen',shape:'round',lw:6,lh:3,font:'pacifico',hole:'none',c1:'#fff3d6',c2:'#14282a',c3:'#14282a',esp:3,weed:'none',calq:'piece',same:true,frame:false,imgMode:'lines',imgT:0,imgInv:false,imgFine:'mid',mach:'maker',sheet:'a4',cw:15,ch:20,fold:'score'};
 const LP={'Pots de cuisine':{list:DEF.list,mode:'pen',shape:'round',lw:6,lh:3,font:'pacifico',hole:'none',frame:true},
 'Marque-places':{list:'Léa / Table 1\nHugo / Table 1\nInès / Table 2\nPaul / Table 2',mode:'pen',shape:'oval',lw:8,lh:5,font:'dancing',hole:'none',frame:true},
 'Cadeaux':{list:'Joyeux Noël x4\nBon anniversaire x4',mode:'pen',shape:'tag',lw:8,lh:4,font:'pacifico',hole:'left',frame:false},
@@ -524,18 +540,26 @@ const LP={'Pots de cuisine':{list:DEF.list,mode:'pen',shape:'round',lw:6,lh:3,fo
 'Bacs de rangement':{list:'Jouets\nCouture\nPapiers\nPhotos',mode:'pen',shape:'round',lw:10,lh:5,font:'montserrat',hole:'both',frame:true},
 'Prénoms pour t-shirt':{list:'Camille\nJules',mode:'only',shape:'round',lw:18,lh:7,font:'pacifico',hole:'none',frame:false},
 'Autocollants':{list:'Merci x12',mode:'print',shape:'scallop',lw:5,lh:5,font:'fredoka',hole:'none',frame:false}};
-const SHEETS={maker:{a4:['A4',210,297],m30:['Tapis 30 × 30 cm',297,297],m60:['Tapis 30 × 60 cm',297,597],cust:['Chute, autre format']},joy:{a4:['A4 ou tapis 21 × 30 cm',208,297],cust:['Chute, autre format']}};
+/* Zone utile « Imprimer puis découper » sur A4, d'après l'aide Cricut (août 2026) : 18,3 × 26,98 cm, Maker et Joy Xtra. */
+const PTC=[182.88,269.74],PZ=['Zone imprimable A4 (18,2 × 26,9 cm)',182,269];
+const SHEETS={maker:{a4:['A4',210,297],ptc:PZ,m30:['Tapis 30 × 30 cm',297,297],m60:['Tapis 30 × 60 cm',297,597],cust:['Chute, autre format']},joy:{a4:['A4 ou tapis 21 × 30 cm',208,297],ptc:PZ,cust:['Chute, autre format']}};
 let S,sheets=[],page=0,hist=[],ready=false,last='';
+const free=()=>S.tab!=='box'&&S.tab!=='lab';
+const isPrint=()=>S.tab==='lab'?S.mode==='print':free()&&optsOf().style==='print';
+/* Modèles d'un seul tenant (texte, flocons) : une seule couleur imprimée. */
+const isMono=()=>free()&&!!M[mk()].o.style?.s.solid;
+const canWeed=()=>S.tab==='lab'?S.mode==='only':free()&&!!(M[mk()].flex||M[mk()].vinyl&&!isPrint());
+const tooBig=s=>isPrint()&&(s.b.w>PTC[0]+.01||s.b.h>PTC[1]+.01);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const merge=o=>{const s=clone(DEF);if(o&&typeof o==='object')for(const k in s)if(k==='dims'){for(const m in s.dims)for(const f in s.dims[m])if(isFinite(o.dims?.[m]?.[f]))s.dims[m][f]=+o.dims[m][f]}else if(k==='sel'){for(const t in s.sel)if(M[o.sel?.[t]]?.t===t)s.sel[t]=o.sel[t]}else if(k==='opts'){for(const m in s.opts)for(const q in s.opts[m]){const v=o.opts?.[m]?.[q],x=M[m].o[q];if(typeof v===typeof s.opts[m][q]&&(!x.s||x.s[v])&&(x.t!=='font'||FN[v]))s.opts[m][q]=v}}else if(typeof o[k]===typeof s[k])s[k]=o[k];
- if(!M[s.model]||M[s.model].t)s.model='tray';if(!TABS[s.tab])s.tab='box';for(const [k,d] of [['font','pacifico'],['boxfont','pacifico']])if(!FN[s[k]])s[k]=d;if(!SH[s.shape])s.shape='round';if(!['lines','shape'].includes(s.imgMode))s.imgMode='lines';if(!['fine','mid','soft'].includes(s.imgFine))s.imgFine='mid';if(!(Math.abs(s.imgT)<=100))s.imgT=0;if(!SHEETS[s.mach])s.mach='maker';return s};
+ if(!M[s.model]||M[s.model].t)s.model='tray';if(!TABS[s.tab])s.tab='box';for(const [k,d] of [['font','pacifico'],['boxfont','pacifico']])if(!FN[s[k]])s[k]=d;if(!SH[s.shape])s.shape='round';if(!['lines','shape'].includes(s.imgMode))s.imgMode='lines';if(!['fine','mid','soft'].includes(s.imgFine))s.imgFine='mid';if(!(Math.abs(s.imgT)<=100))s.imgT=0;if(!SHEETS[s.mach])s.mach='maker';if(!(s.esp>=1&&s.esp<=30))s.esp=DEF.esp;if(!['none','word','sheet'].includes(s.weed))s.weed='none';if(!['piece','color'].includes(s.calq))s.calq='piece';for(const c of ['c1','c2','c3'])if(!/^#[0-9a-f]{6}$/i.test(s[c]))s[c]=DEF[c];return s};
 const area=()=>{const L=S.mach==='joy'?[208,297]:[297,597];if(S.sheet==='cust')return [Math.min(S.cw*10,L[0]),Math.min(S.ch*10,L[1])];const q=SHEETS[S.mach][S.sheet];return [q[1],q[2]]};
 /* Hors boîtes et étiquettes : une planche par matière ou couleur (p.sheet, sinon p.name). */
-const lay=(d,W,H)=>{const ps=boxParts(d,S);if(S.tab==='box')return layout(ps,W,H,4);const out=[],gr={};for(const p of ps)(gr[p.sheet||p.name]??=[]).push(p);
- for(const n in gr){const q=layout(gr[n],W,H,4);if(!q)return null;q.forEach((x,i)=>{x.name=n;x.no=q.length>1?i+1:0;x.nb=q.length});out.push(...q)}return out};
-const fits=(W,H)=>S.tab==='lab'?layout(labParts(S),W,H,3):lay(S.dims[mk()],W,H),build=()=>fits(...area());
+const lay=(d,W,H)=>{const ps=boxParts(d,S);if(S.tab==='box')return layout(ps,W,H,S.esp);const out=[],gr={};for(const p of ps)(gr[p.sheet||p.name]??=[]).push(p);
+ for(const n in gr){const q=layout(gr[n],W,H,S.esp);if(!q)return null;q.forEach((x,i)=>{x.name=n;x.no=q.length>1?i+1:0;x.nb=q.length});out.push(...q)}return out};
+const fits=(W,H)=>S.tab==='lab'?layout(labParts(S),W,H,S.esp):lay(S.dims[mk()],W,H),build=()=>fits(...area());
 /* Première pièce qui ne rentre dans aucun sens, et le format en cours. */
-const needs=()=>{const A=area(),ps=S.tab==='lab'?labParts(S):boxParts(S.dims[mk()],S),z=ps.map(p=>bounds([...p.cut,...(p.slit||[])]));return [z.find(b=>!(b.w<=A[0]+.01&&b.h<=A[1]+.01)&&!(b.h<=A[0]+.01&&b.w<=A[1]+.01))||z.sort((a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h))[0],A]};
+const needs=()=>{const A=area(),ps=S.tab==='lab'?labParts(S):boxParts(S.dims[mk()],S),fr=canWeed()&&S.weed!=='none'?2*WM:0,z=ps.map(p=>{const b=outer(p);b.w+=fr;b.h+=fr;return b});return [z.find(b=>!(b.w<=A[0]+.01&&b.h<=A[1]+.01)&&!(b.h<=A[0]+.01&&b.w<=A[1]+.01))||z.sort((a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h))[0],A]};
 
 /* ---------- Interface ---------- */
 $('models').innerHTML=Object.entries(M).map(([k,m])=>`<button type="button" id="m-${k}" data-m="${k}"><svg viewBox="0 0 46 40" aria-hidden="true"><path d="${m.ic}"/></svg>${m.n}</button>`).join('');
@@ -553,46 +577,48 @@ const sync=()=>{const box=S.tab!=='lab',plain=S.tab==='box',cur=mk(),m=M[cur];
  const sk=S.mach+'';if($('sheet').dataset.m!==sk){$('sheet').dataset.m=sk;$('sheet').innerHTML=Object.entries(SHEETS[S.mach]).map(([k,q])=>`<option value="${k}">${q[0]}</option>`).join('')}
  if(!SHEETS[S.mach][S.sheet])S.sheet='a4';if(S.mach==='joy')S.fold='dash';
  document.querySelectorAll('[data-k],[data-d],[data-o]').forEach(e=>{const v=e.dataset.k?S[e.dataset.k]:e.dataset.o?S.opts[cur][e.dataset.o]:S.dims[cur][e.dataset.d];if(e.type==='checkbox')e.checked=v;else if(e!==document.activeElement||e.tagName==='SELECT')e.value=typeof v==='number'?String(v).replace('.',','):v;if(e!==document.activeElement)e.classList.remove('bad')});
- const t=S.deco==='pen'||S.deco==='cut',only=S.mode==='only',pr=S.mode==='print';
+ const t=S.deco==='pen'||S.deco==='cut',only=S.mode==='only',pr=isPrint(),mono=isMono();
  for(const [k,x] of Object.entries(m.o||{}))if(x.if){const e=$('o-'+k);(e.closest('label')||e).hidden=!x.if(S.opts[cur])}
  const po=m.o?.pic,mine=!!po&&(!po.if||po.if(S.opts[cur]))&&S.opts[cur].pic==='mine';$('p-img').hidden=!mine;document.querySelectorAll('[data-pic]').forEach(e=>e.setAttribute('aria-pressed',S.opts[cur].pic===e.dataset.pic));
  if(mine){$('img-set').hidden=$('l-imgInv').hidden=$('img-th').hidden=!IMG;$('img-pick').textContent=IMG?'Changer d’image':'Choisir une image';if(IMG){if($('img-th').src!==IMG.url)$('img-th').src=IMG.url;$('img-name').textContent=IMG.name+(IMG.up>2.5?' : petite image, bords moins nets. Une image de plus de 600 pixels serait plus précise.':'')}}
- $('l-boxtxt').hidden=$('l-boxfont').hidden=!t;for(const i of ['l-shape','l-hole','l-frame'])$(i).hidden=only;$('l-c1').hidden=$('l-c2').hidden=!pr;$('lw-t').textContent=only?'Largeur maximale (cm)':'Largeur (cm)';
+ $('l-boxtxt').hidden=$('l-boxfont').hidden=!t;for(const i of ['l-shape','l-hole','l-frame'])$(i).hidden=only;$('p-col').hidden=!pr;$('l-c1').hidden=mono;$('l-c3').hidden=!(box?S.opts[cur]?.trim:S.frame);$('c2-t').textContent=mono?'Couleur':'Texte et dessin';$('l-weed').hidden=$('weedhint').hidden=!canWeed();$('calqhint').textContent=S.calq==='piece'?'Un groupe par élément : après « Dégrouper » dans Design Space, chaque pièce peut être déplacée ou supprimée seule.':'Un calque par couleur : une opération (stylo, coupe) se change en une fois pour toute la planche, mais les pièces ne se séparent plus.';$('lw-t').textContent=only?'Largeur maximale (cm)':'Largeur (cm)';
  document.querySelectorAll('.cust').forEach(e=>e.hidden=S.sheet!=='cust');$('l-fold').hidden=!box||m.nf||S.mach==='joy';$('undo').disabled=!hist.length;
  $('foldhint').hidden=!box||m.nf;$('foldhint').textContent=S.mach==='joy'?'La Joy Xtra n’a pas d’outil de rainage : les plis sont des pointillés découpés à la lame.':S.fold==='score'?'À marquer avec le stylet ou la roue de rainage de la Maker 4.':'Pointillés découpés à la lame, si vous n’avez pas l’outil de rainage.'};
-const draw=()=>{const [W,H]=area(),svg=$('mat'),s=sheets[page],near=svg.clientWidth<520&&s,vw=near?Math.min(W,s.b.w+20):W,vh=near?Math.min(H,s.b.h+20):H,pad=near?6:Math.max(vw,vh)*.02,pr=S.tab==='lab'&&S.mode==='print',sw=Math.max(vw/svg.clientWidth||.4,vh/svg.clientHeight||.4);
+const draw=()=>{const [W,H]=area(),svg=$('mat'),s=sheets[page],near=svg.clientWidth<520&&s,vw=near?Math.min(W,s.b.w+20):W,vh=near?Math.min(H,s.b.h+20):H,pad=near?6:Math.max(vw,vh)*.02,pr=isPrint(),sw=Math.max(vw/svg.clientWidth||.4,vh/svg.clientHeight||.4);
  svg.setAttribute('viewBox',`${-pad} ${-pad} ${vw+2*pad} ${vh+2*pad}`);let g='';for(let x=0;x<=W;x+=10)g+=`M${x} 0V${H}`;for(let y=0;y<=H;y+=10)g+=`M0 ${y}H${W}`;
  let o=`<rect width="${W}" height="${H}" rx="3" fill="#fff" fill-opacity=".1"/><path d="${g}" stroke="#fff" stroke-opacity=".28" stroke-width="${sw*.6}" fill="none"/>`;
  if(s){const f=S.tab!=='lab'?(S.fold==='dash'?s.fold.flatMap(dash):s.fold):[];
-  o+=`<path d="${dstr(s.cut)}" fill="${pr?esc(S.c1):'#fff8ea'}" fill-rule="evenodd" stroke="#10211f" stroke-width="${sw*1.2}" stroke-linejoin="round"/><path d="${dstr(s.slit)}" fill="none" stroke="#10211f" stroke-width="${sw*1.6}"/><path d="${dstr(f)}" fill="none" stroke="#d83a22" stroke-width="${sw*1.8}"/><path d="${dstr(s.pen)}" fill="none" stroke="#1d57c9" stroke-width="${sw*1.3}"/><path d="${dstr(s.ink)}" fill="${esc(S.c2)}" fill-rule="evenodd"/>`;
+  o+=`<path d="${dstr([...s.cut,...s.sew])}" fill="${pr?esc(isMono()?S.c2:S.c1):'#fff8ea'}" fill-rule="evenodd" stroke="#10211f" stroke-width="${sw*1.2}" stroke-linejoin="round"/><path d="${dstr([...s.slit,...s.weed])}" fill="none" stroke="#10211f" stroke-width="${sw*1.6}"/><path d="${dstr(f)}" fill="none" stroke="#d83a22" stroke-width="${sw*1.8}"/><path d="${dstr(s.pen)}" fill="none" stroke="#1d57c9" stroke-width="${sw*1.3}"/><path d="${dstr(s.penfr)}" fill="none" stroke="#5b8def" stroke-width="${sw*1.3}"/><path d="${dstr(s.inkfr)}" fill="${esc(S.c3)}" fill-rule="evenodd"/><path d="${dstr(s.ink)}" fill="${esc(S.c2)}" fill-rule="evenodd"/>`;
   for(const [n,x,y] of s.labs)o+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-family="Fredoka,sans-serif" font-size="${sw*15}" fill="#53686a">${esc(n)}</text>`}
  svg.innerHTML=o};
-const steps=s=>{const box=S.tab!=='lab',joy=S.mach==='joy',pr=!box&&S.mode==='print',only=!box&&S.mode==='only',dashy=S.fold==='dash',o=['Choisissez votre machine en haut de Design Space, puis importez le fichier SVG.','Comparez la largeur affichée avec celle ci-dessus. Si elle diffère, cadenas fermé, tapez la bonne largeur.'];
- const m=M[mk()],plain=S.tab==='box';if(box&&!plain&&sheets.length>1)o.unshift('Passez d’une planche à l’autre avec les flèches et téléchargez chacune : chaque couleur ou matière a la sienne.');if(box&&m.tip)o.unshift(m.tip);
+const steps=s=>{const box=S.tab!=='lab',joy=S.mach==='joy',pr=isPrint(),only=!box&&S.mode==='only',dashy=S.fold==='dash',o=['Choisissez votre machine en haut de Design Space, puis importez le fichier SVG.','Comparez la largeur affichée avec celle ci-dessus. Si elle diffère, cadenas fermé, tapez la bonne largeur.'];
+ const m=M[mk()],plain=S.tab==='box';if(box&&!plain&&sheets.length>1)o.unshift('Passez d’une planche à l’autre avec les flèches et téléchargez chacune : chaque couleur ou matière a la sienne.');if(box&&m.tip&&!pr)o.unshift(m.tip);if(s&&S.calq==='piece'&&s.n>1)o.push('Pour retirer ou déplacer un élément : « Dégrouper », puis touchez-le. Faites-le avant les étapes suivantes.');
  if(plain||s?.fold.length)o.push(dashy?'Laissez le noir et le rouge en « Coupe de base » : le rouge est déjà en pointillés.':'Noir : « Coupe de base ». Rouge : changez l’opération en rainage (affiché aussi « Score » ou « Rainer »).');
- if(s?.pen.length)o.push('Bleu : changez l’opération en « Stylo ». La machine trace le contour des lettres.');
- if(pr)o.push('Sélectionnez tout, puis « Aplatir » : le motif passe en impression puis découpe. Cette zone est plus petite que le tapis ; réduisez le format ici si Design Space affiche une alerte.');
- else if(!m.flex&&box||s?.pen.length)o.push('Sélectionnez tout, puis « Attacher », sinon les éléments se dispersent sur le tapis.');
+ if(s&&(s.pen.length||s.penfr.length))o.push('Bleu : changez l’opération en « Stylo ». La machine trace le contour des lettres.'+(s.penfr.length?' Le bleu clair est le filet : il peut avoir une autre couleur de stylo.':'')+(S.calq==='piece'&&s.n>1?' Il y a un calque bleu par élément : sélectionnez-les tous, ou choisissez ici « Un calque par couleur » pour n’en avoir qu’un.':''));
+ if(s?.sew.length)o.push('Gris foncé : ce sont les trous de couture. Laissez-les en « Coupe de base ».');
+ if(pr){o[0]='Choisissez votre machine en haut de Design Space. Dans ses réglages, « Imprimer puis découper » doit être sur A4.';o.splice(1,0,'Le plus simple est le PNG : à l’import, choisissez l’image à plat, pour « Imprimer puis découper ». Le fond est déjà transparent.','Avec le SVG : sélectionnez tout, puis « Aplatir ». Le motif passe en impression puis découpe.');o.push('Imprimez sur du papier ou du vinyle blanc ou clair, à 100 %, sans ajuster à la page.')}
+ else if(s&&(!m.flex&&box&&!m.vinyl||s.pen.length||s.penfr.length||s.sew.length||s.weed.length))o.push('Sélectionnez tout, puis « Attacher », sinon les éléments se dispersent sur le tapis.');
  if(only||box&&m.flex)o.push('Flex sur textile : activez « Miroir » avant de lancer la découpe. Pas de miroir pour du vinyle.');
  o.push('Lancez avec « Créer ». Faites un premier essai dans une chute.');return o};
-const asmOf=()=>{const o=optsOf(),d=S.dims[mk()],a=M[mk()].asm.filter(x=>o.back!==false||!x.startsWith('Collez la couverture'));if(S.tab==='card'&&o.env)a.push('Enveloppe : pliez les côtés, puis le bas, et collez le bas sur les côtés.'+(d.b>d.a?' La carte s’y glisse couchée.':''));return a};
+const asmOf=()=>{const o=optsOf(),d=S.dims[mk()],a=M[mk()].asm.filter(x=>(o.back!==false||!x.startsWith('Collez la couverture'))&&!(isPrint()&&/^(Découpez (le panneau|la plaque)|Motif en vinyle|Reportez|Retirez le vinyle|Collez une lettre)/.test(x)));if(S.tab==='card'&&o.env)a.push('Enveloppe : pliez les côtés, puis le bas, et collez le bas sur les côtés.'+(d.b>d.a?' La carte s’y glisse couchée.':''));return a};
 const render=()=>{if(!ready)return;let r=null,err='',big=false;try{r=build()}catch(e){console.error(e);err='Ce réglage ne peut pas être calculé. Changez une dimension.'}
  const w=$('warn');w.hidden=true;w.textContent='';
  if(S.tab!=='box'&&S.tab!=='lab'&&!$('p-img').hidden&&(!IMG||!traced().length))err=IMG?'Rien à découper avec ces réglages. Essayez « Plus fin ou plus épais », ou « Inverser clair et foncé ».':'Choisissez une image à importer.';else if(r&&!r.length)err=S.tab==='lab'?'Écrivez au moins une étiquette.':'Écrivez un texte.';
  if(!r&&!err){big=true;const [z,W]=needs();err=`${S.tab!=='lab'?'À plat, avant pliage ou montage, une pièce':'L’étiquette'} mesure ${cm(z.w)} × ${cm(z.h)} cm. Le format choisi fait ${cm(W[0])} × ${cm(W[1])} cm.`}
  sheets=r||[];page=Math.min(page,Math.max(0,sheets.length-1));
- if(err){w.hidden=false;w.append(err);if(big){const f=Object.keys(SHEETS[S.mach]).find(k=>{if(k==='cust')return;const q=SHEETS[S.mach][k];return fits(q[1],q[2])});if(f){const b=document.createElement('button');b.type='button';b.id='bigger';b.textContent=`Passer au format ${SHEETS[S.mach][f][0]}`;b.style.cssText='display:block';b.onclick=()=>{push();S.sheet=f;page=0;update()};w.append(b)}}
+ if(err){w.hidden=false;w.append(err);if(big){const f=Object.keys(SHEETS[S.mach]).find(k=>{if(k==='cust'||isPrint()&&k!=='ptc')return;const q=SHEETS[S.mach][k];return fits(q[1],q[2])});if(f){const b=document.createElement('button');b.type='button';b.id='bigger';b.textContent=`Passer au format ${SHEETS[S.mach][f][0]}`;b.style.cssText='display:block';b.onclick=()=>{push();S.sheet=f;page=0;update()};w.append(b)}}
  if(big&&S.tab!=='lab'){const b=document.createElement('button');b.type='button';b.id='fit';b.textContent='Réduire pour que ça rentre';b.style.display='block';b.onclick=shrink;w.append(b)}}
- else{const bad=(S.tab==='box'&&S.deco==='cut'&&S.boxfont!=='pochoir')||(S.tab==='lab'&&S.mode==='cut'&&S.font!=='pochoir')||(S.tab!=='box'&&S.tab!=='lab'&&optsOf().style==='cut'&&optsOf().font!=='pochoir');const po=M[mk()].o?.pic,oo=optsOf(),on=S.tab!=='box'&&S.tab!=='lab'&&po&&(!po.if||po.if(oo));const tx=[];if(bad)tx.push('Le centre des lettres a, e, o va tomber. La police Pochoir l’évite.');if(on&&(oo.style==='cut'||oo.style==='pic')&&holesIn(picOf(oo.pic)))tx.push('Les petits morceaux à l’intérieur du dessin vont se détacher : gardez-les pour les coller, ou choisissez un dessin plein.');if(on&&oo.pic==='mine'&&IMG?.total>150)tx.push(`Dessin très détaillé : ${IMG.total} contours. Choisissez des détails « Adoucis » ou une image plus simple.`);if(tx.length){w.hidden=false;w.textContent=tx.join(' ')}}
- const s=sheets[page];$('bar').hidden=!s;$('dl').disabled=!s;$('nav').hidden=sheets.length<2;
- if(s){const z=`${cm(s.b.w)} × ${cm(s.b.h)} cm`,n=sheets.reduce((a,q)=>a+q.n,0);$('size').textContent=S.tab==='box'?z:s.name?`${s.name}${s.no?` ${s.no}/${s.nb}`:''} : ${z}`:`${n} étiquette${n>1?'s':''}, planche de ${z}`;$('pg').textContent=`${page+1} / ${sheets.length}`;$('prev').disabled=!page;$('next').disabled=page===sheets.length-1;$('dl').textContent=s.name&&sheets.length>1?`Télécharger : ${s.name.toLowerCase()}${s.no?' '+s.no:''}`:sheets.length>1?`Télécharger la planche ${page+1}`:'Télécharger le SVG';$('check').textContent=`Largeur à vérifier : ${cm(s.b.w)} cm`}else $('check').textContent='';
+ else{const bad=(S.tab==='box'&&S.deco==='cut'&&S.boxfont!=='pochoir')||(S.tab==='lab'&&S.mode==='cut'&&S.font!=='pochoir')||(S.tab!=='box'&&S.tab!=='lab'&&optsOf().style==='cut'&&optsOf().font!=='pochoir');const po=M[mk()].o?.pic,oo=optsOf(),on=S.tab!=='box'&&S.tab!=='lab'&&po&&(!po.if||po.if(oo));const tx=[];if(bad)tx.push('Le centre des lettres a, e, o va tomber. La police Pochoir l’évite.');if(on&&(oo.style==='cut'||oo.style==='pic')&&holesIn(picOf(oo.pic)))tx.push('Les petits morceaux à l’intérieur du dessin vont se détacher : gardez-les pour les coller, ou choisissez un dessin plein.');if(on&&oo.pic==='mine'&&IMG?.total>150)tx.push(`Dessin très détaillé : ${IMG.total} contours. Choisissez des détails « Adoucis » ou une image plus simple.`);if(tx.length){w.hidden=false;w.textContent=tx.join(' ')}
+ if(sheets.some(tooBig)){const q=sheets.find(tooBig),t=document.createElement('div');t.textContent=`Trop grand pour « Imprimer puis découper » : ${cm(q.b.w)} × ${cm(q.b.h)} cm. Maximum sur A4 : 18,3 × 26,9 cm.`;const b=document.createElement('button');b.type='button';b.id='toptc';b.textContent='Adapter à la zone imprimable';b.onclick=()=>{push();S.sheet='ptc';page=0;update()};t.append(document.createElement('br'),b);w.hidden=false;w.append(t)}}
+ const s=sheets[page];$('bar').hidden=!s;$('dl').disabled=!s;$('png').hidden=!s||!isPrint();$('nav').hidden=sheets.length<2;
+ if(s){const z=`${cm(s.b.w)} × ${cm(s.b.h)} cm`,n=sheets.reduce((a,q)=>a+q.n,0);$('size').textContent=S.tab==='box'?z:s.name?`${s.name}${s.no?` ${s.no}/${s.nb}`:''} : ${z}`:`${n} étiquette${n>1?'s':''}, planche de ${z}`;$('pg').textContent=`${page+1} / ${sheets.length}`;$('prev').disabled=!page;$('next').disabled=page===sheets.length-1;$('dl').textContent=s.name&&sheets.length>1?`Télécharger : ${s.name.toLowerCase()}${s.no?' '+s.no:''}`:sheets.length>1?`Télécharger la planche ${page+1}`:'Télécharger le SVG';if(isPrint())for(const [i,x] of [['png','PNG'],['dl','SVG']])$(i).textContent=x+(sheets.length>1?' planche '+(page+1):'');$('check').textContent=`Largeur à vérifier : ${cm(s.b.w)} cm`}else $('check').textContent='';
  $('steps').innerHTML=steps(s).map(x=>`<li>${x}</li>`).join('');$('asm').innerHTML=asmOf().map(x=>`<li>${x}</li>`).join('');draw()};
 const shrink=()=>{push();const cur=mk(),d=S.dims[cur],m=M[cur],o={...d},[W,H]=area();let lo=0,hi=1;const at=k=>Object.fromEntries(Object.entries(o).map(([f,v])=>[f,f==='e'?v:Math.max(m.r[f][0],Math.floor(v*k*10+1e-6)/10)]));for(let i=0;i<14;i++){const k=(lo+hi)/2;lay(at(k),W,H)?lo=k:hi=k}S.dims[cur]=at(lo);update()};
 let tm;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const push=()=>{const j=JSON.stringify(S);if(hist[hist.length-1]!==j)hist.push(j);if(hist.length>60)hist.shift()};
 const update=()=>{$('msg').textContent='';sync();save();clearTimeout(tm);tm=setTimeout(render,60)};
 document.querySelector('.panel').addEventListener('input',e=>{const t=e.target,k=t.dataset.k,d=t.dataset.d,q=t.dataset.o;if(!k&&!d&&!q)return;let v=t.type==='checkbox'?t.checked:t.value;
- if(t.dataset.n){const [a,b]=t.dataset.n.split(',').map(Number);v=num(v);const ok=v>=a&&v<=b;t.classList.toggle('bad',!ok);t.title=ok?'':`Entre ${a} et ${b} cm`;if(!ok){$('msg').textContent=`Entrez une valeur entre ${String(a).replace('.',',')} et ${String(b).replace('.',',')} cm.`;return}}
+ if(t.dataset.n){const [a,b]=t.dataset.n.split(',').map(Number);v=num(v);const ok=v>=a&&v<=b;t.classList.toggle('bad',!ok);t.title=ok?'':`Entre ${a} et ${b} ${t.dataset.u||'cm'}`;if(!ok){$('msg').textContent=`Entrez une valeur entre ${String(a).replace('.',',')} et ${String(b).replace('.',',')} ${t.dataset.u||'cm'}.`;return}}
  if(last!==t.id||t.tagName==='SELECT'){push();last=t.id}
  if(q){const o=S.opts[mk()];o[q]=v;if(q==='style'&&v==='cut'&&o.font)o.font='pochoir'}else if(d)S.dims[mk()][d]=v;else S[k]=v;if(k==='mach'){S.fold=v==='joy'?'dash':'score'}if(k==='mode'&&v==='cut')S.font='pochoir';if(k==='deco'&&v==='cut')S.boxfont='pochoir';if(k==='shape'&&v==='tag'&&S.hole==='none')S.hole='left';page=0;update()});
 document.querySelector('.panel').addEventListener('focusout',()=>{last='';setTimeout(sync)});
@@ -601,15 +627,26 @@ document.querySelector('.app').addEventListener('click',e=>{const b=e.target.clo
  else if(b.id==='undo'){if(hist.length)S=merge(JSON.parse(hist.pop()))}else if(b.id==='reset'){push();const t=S.tab;S=clone(DEF);S.tab=t}
  else if(b.id==='prev'||b.id==='next'){page+=b.id==='next'?1:-1;$('msg').textContent='';render();return}else return;page=0;update()});
 $('img-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let t='';$('msg').textContent='Lecture du dessin…';try{t=await importImg(f);push();S.imgT=0;S.imgInv=false;page=0;update()}catch(x){t='Cette image ne peut pas être lue. Essayez une photo, un PNG, un JPG ou un SVG.'}$('msg').textContent=t};
-const svgOut=s=>{const k=72/25.4,b=s.b,W=b.w*k,H=b.h*k,d=p=>dstr(p,k,b.x,b.y),pr=S.tab==='lab'&&S.mode==='print',f=S.tab!=='lab'?(S.fold==='dash'?s.fold.flatMap(dash):s.fold):[];
- return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${(b.w/25.4).toFixed(4)}in" height="${(b.h/25.4).toFixed(4)}in" viewBox="0 0 ${W.toFixed(3)} ${H.toFixed(3)}">\n<path id="coupe" d="${d(s.cut)}" fill="${pr?esc(S.c1):'#000000'}" fill-rule="evenodd"/>\n${s.slit.length?`<path id="fentes" d="${d(s.slit)}" fill="none" stroke="#000000" stroke-width="0.7"/>\n`:''}${f.length?`<path id="plis" d="${d(f)}" fill="none" stroke="#e02020" stroke-width="0.7"/>\n`:''}${s.pen.length?`<path id="stylo" d="${d(s.pen)}" fill="none" stroke="#1d57c9" stroke-width="0.7"/>\n`:''}${s.ink.length?`<path id="impression" d="${d(s.ink)}" fill="${esc(S.c2)}" fill-rule="evenodd"/>\n`:''}</svg>\n`};
+/* Calques du SVG, du dessous vers le dessus : [nom, tracés, attributs]. */
+const FILL=c=>`fill="${esc(c)}" fill-rule="evenodd"`,LINE=c=>`fill="none" stroke="${c}" stroke-width="0.7"`;
+const layersOf=t=>[['coupe',t.cut,FILL(isPrint()?isMono()?S.c2:S.c1:'#000000')],['trous-couture',t.sew,FILL('#333333')],['fentes',t.slit,LINE('#000000')],['cadre',t.weed,LINE('#000000')],['filet-stylo',t.penfr,LINE('#5b8def')],['texte-stylo',t.pen,LINE('#1d57c9')],['filet-imprime',t.inkfr,FILL(S.c3)],['texte-imprime',t.ink,FILL(S.c2)]];
+const svgOut=s=>{const k=72/25.4,b=s.b,path=(id,p,a)=>p.length?`<path id="${id}" d="${dstr(p,k,b.x,b.y)}" ${a}/>\n`:'',f=S.tab!=='lab'?(S.fold==='dash'?s.fold.flatMap(dash):s.fold):[];
+ const body=S.calq==='color'?layersOf(s).map(l=>path(...l)).join(''):s.items.map((t,i)=>{const id=`${slug(t.name)||'element'}-${i+1}`;return `<g id="${/^\d/.test(id)?'e-':''}${id}">\n${layersOf(t).map(([n,p,a])=>path(`${n}-${i+1}`,p,a)).join('')}</g>\n`}).join('')+path('cadre-planche',s.frame||[],LINE('#000000'));
+ return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${(b.w/25.4).toFixed(4)}in" height="${(b.h/25.4).toFixed(4)}in" viewBox="0 0 ${(b.w*k).toFixed(3)} ${(b.h*k).toFixed(3)}">\n${body}${path('plis',f,LINE('#e02020'))}</svg>\n`};
+/* PNG transparent à 300 points par pouce, résolution inscrite dans le fichier (bloc pHYs). */
+const DPI=300,crc=u=>{let c=-1;for(const v of u){c^=v;for(let i=0;i<8;i++)c=c&1?c>>>1^0xEDB88320:c>>>1}return ~c>>>0};
+const pngOut=async s=>{const k=DPI/25.4,b=s.b,c=document.createElement('canvas');c.width=Math.round(b.w*k);c.height=Math.round(b.h*k);if(c.width*c.height>16e6)throw 'big';const x=c.getContext('2d');
+ for(const [p,col] of [[s.cut,isMono()?S.c2:S.c1],[s.inkfr,S.c3],[s.ink,S.c2]]){x.fillStyle=col;x.fill(new Path2D(dstr(p,k,b.x,b.y)),'evenodd')}
+ const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));if(!blob)throw 0;const u=new Uint8Array(await blob.arrayBuffer()),h=new Uint8Array(21),v=new DataView(h.buffer),m=Math.round(DPI/.0254);v.setUint32(0,9);h.set([112,72,89,115],4);v.setUint32(8,m);v.setUint32(12,m);h[16]=1;v.setUint32(17,crc(h.subarray(4,17)));return new Blob([u.subarray(0,33),h,u.subarray(33)],{type:'image/png'})};
 const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-$('dl').onclick=async()=>{const s=sheets[page];if(!s)return;const base=S.tab==='box'?{tray:'boite-couvercle',tuck:'boite-rabats',pillow:'boite-coussin',env:'enveloppe'}[S.model]:s.name?slug(M[mk()].n)+(sheets.length>1?'-'+slug(s.name)+(s.no||''):''):'etiquettes',name=`${base}${!s.name&&sheets.length>1?'-planche'+(page+1):''}-${S.mach==='joy'?'joyxtra':'maker4'}.svg`,data=svgOut(s);
- const file=new File([data],name,{type:'image/svg+xml'}),ok=`${name} : largeur attendue ${cm(s.b.w)} cm.`;
+const fileName=(s,ext)=>{const base=S.tab==='box'?{tray:'boite-couvercle',tuck:'boite-rabats',pillow:'boite-coussin',env:'enveloppe'}[S.model]:s.name?slug(M[mk()].n)+(sheets.length>1?'-'+slug(s.name)+(s.no||''):''):'etiquettes';return `${base}${!s.name&&sheets.length>1?'-planche'+(page+1):''}-${S.mach==='joy'?'joyxtra':'maker4'}.${ext}`};
+const give=async(data,name,type,w)=>{const file=new File([data],name,{type}),ok=`${name} : largeur attendue ${cm(w)} cm.`;
  if(ios&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});$('msg').textContent=ok;return}catch(e){if(e.name==='AbortError'){$('msg').textContent='Enregistrement annulé.';return}}}
  const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);$('msg').textContent=ok};
-if(ios)document.querySelector('#steps').insertAdjacentHTML('beforebegin','<p class="hint" style="margin-bottom:10px">Sur iPad et iPhone, touchez « Télécharger », puis « Enregistrer dans Fichiers ». Dans Design Space, importez le SVG depuis Fichiers.</p>');
+$('dl').onclick=()=>{const s=sheets[page];if(s)give(svgOut(s),fileName(s,'svg'),'image/svg+xml',s.b.w)};
+$('png').onclick=async()=>{const s=sheets[page];if(!s)return;try{await give(await pngOut(s),fileName(s,'png'),'image/png',s.b.w)}catch(e){$('msg').textContent=e==='big'?'Planche trop grande pour un PNG. Touchez d’abord « Adapter à la zone imprimable ».':'Le PNG n’a pas pu être créé. Téléchargez le SVG.'}};
+if(ios)document.querySelector('#steps').insertAdjacentHTML('beforebegin','<p class="hint" style="margin-bottom:10px">Sur iPad et iPhone, touchez « Télécharger », puis « Enregistrer dans Fichiers ». Dans Design Space, importez le fichier depuis Fichiers.</p>');
 if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{});
 const ro=new ResizeObserver(()=>ready&&draw());ro.observe($('mat'));
 const start=d=>{let o=d&&d.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=merge(o);page=(d&&d.page)|0;sync();setTimeout(()=>{try{load();ready=true;shown='';sync();render();recallImg().then(()=>{if(IMG){sync();render()}})}catch(e){console.error(e);$('size').textContent='Les outils de tracé n’ont pas pu se charger. Rechargez la page.'}},20)};
